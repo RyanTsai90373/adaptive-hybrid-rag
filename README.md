@@ -182,3 +182,58 @@ Each line of the run file is one retrieved chunk:
 query) and repeats on each of that query's rows. A `.manifest.json` next to the
 run records the model, device, latency summary, and checksums. Indexes and runs
 are excluded from Git.
+
+## Prepare generation inputs
+
+`scripts/prepare_generation_inputs.py` converts any system's chunk-ranked JSONL
+run into question/context packets without model calls or reading gold/qrel files.
+Use one workload JSON file across compared systems. For example, save this
+development workload as `runs/qa-workload.json`:
+
+```json
+{
+  "workload_id": "qasper-train-smoke-v1",
+  "dataset": "qasper",
+  "split": "train",
+  "query_ids": ["qasper:74b0d3ee0cc9b0a3d9b264aba9901ff97048a897"]
+}
+```
+
+After producing a BM25 run with the commands above, prepare its inputs with:
+
+```bash
+python scripts/prepare_generation_inputs.py \
+  --processed-dir data/processed/qasper/train \
+  --run runs/qasper-train/bm25.jsonl \
+  --index-manifest data/indexes/qasper-train-bm25/bm25_index_manifest.json \
+  --workload runs/qa-workload.json --system-id bm25 --run-id bm25-train-smoke \
+  --retrieval-depth 10 --context-chars 16000 \
+  --output runs/qasper-train/bm25-generation-inputs.jsonl
+```
+
+Depth counts original chunk ranks before filtering. Selection follows ascending
+rank, keeps the first occurrence of exact repeated text, and includes whole
+chunks until the next would exceed the character budget. Different overlapping
+chunks remain eligible. The budget counts Unicode characters in the exact
+rendered context, including source/citation metadata; it is not a model token
+limit. These example settings are for development, not frozen final settings.
+
+Each packet retains workload/query/system/run IDs, exact `model_input` (only
+`question` and `context`), supplied source text/IDs and `C1`, `C2`, ... citation
+labels, plus selection/omission details. Missing rankings, empty context and a
+context too large to fit receive explicit statuses; every workload ID is kept.
+Malformed ranks/IDs/scores fail before output is written. Only explicitly marked
+`is_padding: true` rows are dropped; unmarked zero scores are retained and counted.
+
+A sibling manifest records workload/input hashes, selection settings and run
+provenance. Existing BM25/dense runs need their linked `--index-manifest` to
+verify corpus identity. Other systems can provide a sibling run manifest with
+`corpus_sha256`, `input_sha256["queries.jsonl"]`, and
+`output_sha256["<run filename>"]`. Runs without sufficient metadata are marked
+`unverified`, for development inspection only; mismatched hashes are rejected.
+
+Member 4 must agree on the fixed QA workload, reference/scoring policy and answer
+record format; the team must freeze selection settings and padding handling
+before final generation. The proposed answer handoff keeps the packet identities,
+answer/status, supporting IDs, exact context, model/prompt settings, timing and
+errors. Answer generation and F1 scoring are not implemented by this adapter.
