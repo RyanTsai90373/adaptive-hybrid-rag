@@ -126,6 +126,9 @@ separate. Raw and processed files remain Git-ignored; small manifests are in
 `data/manifests/`. See [SciFact preprocessing](docs/preprocessing.md#scifact)
 for chunking, IDs, split policy, and QA limitations.
 
+Run the [data validation commands](docs/preprocessing.md#validation) to check
+either dataset against its sources and manifests before building indexes.
+
 ## Sparse retrieval (BM25)
 
 Build a BM25 index over the same corpus used for dense retrieval, then retrieve

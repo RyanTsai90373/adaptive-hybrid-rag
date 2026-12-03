@@ -140,6 +140,10 @@ answer spans. Duplicate matching paragraphs may be treated as equivalent
 locations by a future evaluation policy, but the current mapper conservatively
 excludes them from automatic positives.
 
+The prepared train/dev splits have disjoint paper and query IDs, but 58 distinct
+question texts occur in both. These are retained; identical wording across
+different papers is not evidence of identical answers or sources.
+
 ### Reproducibility
 
 `manifest.json` records the raw input checksum, split, numeric chunk settings,
@@ -216,6 +220,10 @@ reserve test for final evaluation after settings freeze. BEIR has no dev split;
 disjoint query IDs alone do not establish semantic independence of claims.
 QASPER's held-out dev policy is unchanged.
 
+Two exact claim texts occur under different IDs in train/test, with the same
+relevant documents. They remain in the upstream populations; Member 4 should
+account for this limitation when agreeing on the experimental split policy.
+
 `manifest.json` records the archive URL/hash, four ZIP member hashes, settings,
 population counts and output checksums. `queries_in_other_split` counts upstream
 membership, not dropped queries. Invalid IDs/text, duplicate judgments, broken
@@ -229,3 +237,35 @@ manifest copies:
 cp data/processed/scifact/train/manifest.json data/manifests/scifact-train.json
 cp data/processed/scifact/test/manifest.json data/manifests/scifact-test.json
 ```
+
+## Validation
+
+`scripts/validate_prepared_data.py` checks raw/output checksums and tracked
+manifest copies, deterministic IDs, source metadata/text, complete chunk windows,
+and query/annotation joins. It verifies QASPER's original answers and saved
+evidence mappings using the existing mapper, and SciFact's document-level qrels.
+It reads prepared data without changing it or selecting an evaluation population.
+
+```bash
+for split in train dev; do
+  python scripts/validate_prepared_data.py data/raw/qasper/qasper-$split-v0.3.json \
+    --processed-dir data/processed/qasper/$split --manifest-dir data/manifests
+done
+
+for split in train test; do
+  python scripts/validate_prepared_data.py data/raw/beir-scifact/scifact.zip \
+    --processed-dir data/processed/scifact/$split --manifest-dir data/manifests
+done
+```
+
+Add `--compare-with` followed by the other processed split directory to check
+split ID relationships, shared SciFact corpus bytes and exact question-text
+overlap. Add `--report path/to/new-file.json` to save the JSON summary; use an
+ignored local directory for validation logs. A failure exits nonzero. QASPER
+mapping coverage and audit counts are data diagnostics; Member 4 owns evaluation
+eligibility, mutually exclusive exclusions and QA scoring. Structural validation
+of held-out data does not run retrieval, generation or tuning.
+
+Run regression checks with `python -m unittest discover -s tests -v`. The
+validation tests include semantic corruption with refreshed checksums, so a
+matching manifest alone cannot hide broken boundaries, annotations or joins.
