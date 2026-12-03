@@ -15,9 +15,9 @@ question export, gold-evidence mapping, manifests, and an EDA notebook.
 | `scripts/map_qasper_evidence.py` | Export all questions and original answers; map evidence text to paragraph and chunk IDs |
 | `notebooks/qasper_eda.ipynb` | Inspect dataset structure, distributions, and mapping coverage without modifying files |
 
-Not yet implemented: sparse/dense retrieval, RRF, cross-encoder reranking,
-adaptive thresholds, evaluation metrics, answer generation, and SciFact
-preparation. These downstream components consume the prepared QASPER files.
+Not yet implemented: RRF, cross-encoder reranking, adaptive thresholds,
+evaluation metrics, answer generation, and SciFact preparation. These downstream
+components consume the prepared QASPER files.
 
 ## Running exploratory analysis
 
