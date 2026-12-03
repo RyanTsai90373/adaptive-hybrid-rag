@@ -17,8 +17,8 @@ source .venv/bin/activate
 python -m pip install -r requirements.txt
 ```
 
-The preprocessing scripts use only the Python standard library. The requirements
-file records the additional dependencies used for data analysis.
+The preprocessing and generation scripts use only the Python standard library.
+The requirements file pins the analysis and dense retrieval dependencies.
 
 ## Download QASPER
 
@@ -236,4 +236,50 @@ Member 4 must agree on the fixed QA workload, reference/scoring policy and answe
 record format; the team must freeze selection settings and padding handling
 before final generation. The proposed answer handoff keeps the packet identities,
 answer/status, supporting IDs, exact context, model/prompt settings, timing and
-errors. Answer generation and F1 scoring are not implemented by this adapter.
+errors. Generation consumes these packets; Member 4 owns answer F1 scoring.
+
+## Generate cited answers
+
+Use a local Ollama server with `qwen3:8b`. The generator uses the same
+[fixed prompt](prompts/cited_qa_v1.txt), temperature 0, seed 0 and JSON response
+schema for every system. The [raw generation API](https://docs.ollama.com/api/generate)
+and [Qwen non-thinking format](https://huggingface.co/Qwen/Qwen3-8B/blob/main/tokenizer_config.json)
+make the exact prompt explicit. Ollama >=0.40.11 is the verified baseline for
+[disabling truncation and context shifting](https://github.com/ollama/ollama/blob/v0.40.11/api/types.go).
+
+Start `ollama serve` in a separate terminal if needed, then:
+
+```bash
+ollama pull qwen3:8b
+python scripts/generate_answers.py \
+  --inputs runs/qasper-train/bm25-generation-inputs.jsonl \
+  --output runs/qasper-train/bm25-answers.jsonl \
+  --num-ctx 8192 --num-predict 512 --timeout 120
+```
+
+These are development settings. The script checks the installed model's digest,
+architecture, tokenizer and context capacity; requests never truncate or shift
+context. A conservative raw-prompt UTF-8 byte token bound reserves space for the
+full output. It can reject inputs that tokenization would fit; increase the
+explicit context setting within the actual model capacity or prepare smaller
+contexts. No text is silently shortened. The loaded model digest and effective
+context size are checked after each request.
+
+Answer JSONL retains query/workload/system/run IDs, exact request and supplied
+context, model identity/settings, raw response, timing/usage, citations and
+supporting chunk/document IDs. Citation checks establish membership in supplied
+context, not answer correctness or entailment. Insufficient evidence, invalid
+citations, missing context, token limits, timeouts and request failures have
+explicit statuses; failed answers stay null with raw output/error details saved.
+There is one request attempt, with no repair prompt or automatic retries.
+
+A sibling manifest saves settings, hashes and status/failure counts. A nonzero
+exit reports failures; interrupted runs have `complete: false`. Use a fresh
+output path to rerun. Gold/reference files are not read. Outputs remain Git-ignored.
+
+Development runs accept train only. Held-out/final generation requires
+`--phase final --freeze-config path/to/team-frozen.json`. The configuration binds
+dataset/split/workload, input hashes, selection/generation settings, model digest
+and each system's final ranking hash; see `check_freeze` in
+[`scripts/generate_answers.py`](scripts/generate_answers.py). Create that team
+configuration after agreement with Member 4 and receipt of final rankings.
