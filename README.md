@@ -44,7 +44,7 @@ data/raw/qasper/qasper-train-v0.3.json
 data/raw/qasper/qasper-dev-v0.3.json
 ```
 
-## Prepare a dataset
+## Prepare QASPER
 
 First create source paragraphs and retrieval chunks, then map the questions'
 annotated evidence to those sources:
@@ -76,7 +76,7 @@ source paragraph. Change these values with `--chunk-words` and `--overlap-words`
 The scripts refuse to overwrite existing outputs. For another configuration,
 choose a new output directory and use it for both commands.
 
-## Generated files
+## QASPER generated files
 
 Each processed split contains:
 
@@ -99,6 +99,32 @@ under `data/manifests/` record reproducible dataset builds.
 
 See [the preprocessing reference](docs/preprocessing.md) for ID relationships,
 evidence-matching rules, limitations, experiment conventions, and manifest usage.
+
+## Prepare BEIR-SciFact
+
+Download the official BEIR archive and verify the pinned SHA-256 before preparing
+its upstream train and test splits. No extraction or additional packages are needed:
+
+```bash
+mkdir -p data/raw/beir-scifact
+curl --fail --location \
+  --output data/raw/beir-scifact/scifact.zip \
+  https://public.ukp.informatik.tu-darmstadt.de/thakur/BEIR/datasets/scifact.zip
+
+echo '536e14446a0ba56ed1398ab1055f39fe852686ecad24a6306c80c490fa8e0165  data/raw/beir-scifact/scifact.zip' | shasum -a 256 -c -
+
+python scripts/prepare_scifact.py data/raw/beir-scifact/scifact.zip \
+  --split train --output-dir data/processed/scifact/train
+python scripts/prepare_scifact.py data/raw/beir-scifact/scifact.zip \
+  --split test --output-dir data/processed/scifact/test
+```
+
+The script checks the archive checksum and refuses nonempty output directories.
+The existing index/retrieval commands accept these processed directories. Index
+`corpus.jsonl`, read `queries.jsonl`, and keep document-level `qrels.jsonl`
+separate. Raw and processed files remain Git-ignored; small manifests are in
+`data/manifests/`. See [SciFact preprocessing](docs/preprocessing.md#scifact)
+for chunking, IDs, split policy, and QA limitations.
 
 ## Sparse retrieval (BM25)
 

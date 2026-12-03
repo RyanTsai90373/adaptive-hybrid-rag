@@ -1,4 +1,4 @@
-# QASPER preprocessing reference
+# Dataset preprocessing reference
 
 This document describes the implemented data-preparation component and its
 interface to downstream retrieval and evaluation. For setup and runnable
@@ -6,20 +6,19 @@ commands, see the [project README](../README.md).
 
 ## Implementation status and scope
 
-Implemented: QASPER v0.3 source extraction, overlapping chunk construction,
-question export, gold-evidence mapping, manifests, and an EDA notebook.
+The preparation scripts export searchable text separately from reference
+annotations and record checksums for reproducible builds.
 
 | Component | Responsibility |
 |---|---|
 | `scripts/prepare_qasper.py` | Extract source paragraphs, construct chunks, preserve provenance, and record checksums |
 | `scripts/map_qasper_evidence.py` | Export all questions and original answers; map evidence text to paragraph and chunk IDs |
+| `scripts/prepare_scifact.py` | Prepare BEIR-SciFact abstract chunks, split queries, document relevance and provenance mappings |
 | `notebooks/qasper_eda.ipynb` | Inspect dataset structure, distributions, and mapping coverage without modifying files |
 
-Not yet implemented: RRF, cross-encoder reranking, adaptive thresholds,
-evaluation metrics, answer generation, and SciFact preparation. These downstream
-components consume the prepared QASPER files.
+## QASPER
 
-## Running exploratory analysis
+### Running exploratory analysis
 
 Install the pinned analysis dependencies with
 `python -m pip install -r requirements.txt` in the activated `.venv`. In VS Code,
@@ -29,7 +28,7 @@ processed data skip missing generated files. The notebook locates the repository
 from the root or `notebooks/`, reads data without modifying it, and displays
 tables and plots. Clear its cell outputs before committing.
 
-## Source extraction and chunking
+### Source extraction and chunking
 
 The raw input is the original QASPER v0.3 JSON object keyed by paper ID. Each
 paper supplies a title, abstract, full-text sections, questions with answer
@@ -52,7 +51,7 @@ Leading/trailing whitespace outside the window's first and last words is not
 included; internal whitespace is preserved. Both character and word positions
 use exclusive ends. Character positions are Python string indices, not bytes.
 
-## IDs and joins
+### IDs and joins
 
 | Field | Meaning |
 |---|---|
@@ -73,7 +72,7 @@ Run questions from `queries.jsonl`. Join each query to its record in `gold.jsonl
 using `query_id`. Returned chunks link back to `paragraphs.jsonl` through
 `paragraph_id` and to their source paper through `doc_id`.
 
-## Evidence mapping
+### Evidence mapping
 
 Each raw human answer has an `evidence` list of strings. The mapper looks for
 each string within that question's source paper:
@@ -120,7 +119,7 @@ nonempty evidence, and every entry has an unambiguous exact or whitespace match.
 It is a conservative coverage flag, not a retrieval score or a course requirement.
 At the current default build, it is true for 1,836 train and 646 dev questions.
 
-## Retrieval and evaluation conventions
+### Retrieval and evaluation conventions
 
 The current plan uses all 2,593 train questions for development and milestone
 experiments, reserving all 1,005 dev questions for held-out project evaluation
@@ -141,7 +140,7 @@ answer spans. Duplicate matching paragraphs may be treated as equivalent
 locations by a future evaluation policy, but the current mapper conservatively
 excludes them from automatic positives.
 
-## Reproducibility
+### Reproducibility
 
 `manifest.json` records the raw input checksum, split, numeric chunk settings,
 counts, and output checksums. Before mapping, the second script verifies that
@@ -167,3 +166,66 @@ cp data/processed/qasper/dev/evidence_manifest.json data/manifests/qasper-dev-ev
 These copies do not refresh automatically. Notebook code is versioned with cell
 outputs cleared; executing it locally displays statistics and figures without
 rewriting the datasets or preprocessing manifests.
+
+## SciFact
+
+Use the official `scifact.zip` from the
+[BEIR catalog](https://github.com/beir-cellar/beir/wiki/Datasets-available).
+The [README](../README.md#prepare-beir-scifact) provides download/build commands;
+the script pins the archive SHA-256. The ZIP contains corpus records
+(`_id`, `title`, `text`, `metadata`), claim queries (`_id`, `text`, `metadata`),
+and train/test qrels TSVs (`query-id`, `corpus-id`, `score`).
+
+| Upstream split | Documents | Default chunks | Claims | Document relevance rows |
+|---|---:|---:|---:|---:|
+| train | 5,183 | 8,424 | 809 | 919 |
+| test | 5,183 | 8,424 | 300 | 339 |
+
+Both splits search the same full abstract corpus. Each unchanged BEIR `text`
+is one source, chunked with QASPER's `word_windows`: 180 whitespace words with
+30-word overlap, exclusive offsets, and no crossing abstracts. Titles remain
+metadata, so this differs from baselines that index title plus abstract.
+Corpus/source rows use `split: shared` and are byte-identical between builds;
+queries and qrels retain their upstream split. IDs sort lexicographically.
+
+| ID | Construction |
+|---|---|
+| `doc_id` | `scifact:doc:{original _id}` |
+| `paragraph_id` | `{doc_id}:abstract`; a source container, not an annotated paragraph |
+| `chunk_id` | `{paragraph_id}:w180-o30:{word_start}-{word_end}` with default settings |
+| `query_id` | `scifact:query:{original _id}` |
+
+Original string IDs remain in `source_id`; source metadata is preserved.
+Alongside `corpus.jsonl`, `paragraphs.jsonl`, and `queries.jsonl`, the script
+writes `documents.jsonl` mapping documents to paragraphs/chunks, and separate
+`qrels.jsonl` records with query/document IDs, original IDs, score and split.
+Join ranked chunks to corpus `doc_id`, then join query/document IDs to qrels.
+All observed scores are 1: these are document relevance judgments, not chunk
+rationales. A relevant document does not make every child chunk an answer span.
+Member 4 owns document-level scoring; overlapping hits from one document must
+not count as distinct relevant documents.
+
+The archive contains no answer text, support/refute labels or sentence evidence;
+qrels must stay outside indexes and generation prompts. QASPER supplies the main
+QA references. SciFact generation can demonstrate cited claim/evidence responses,
+but QA scoring would require separately justified annotations and team agreement.
+
+All 1,109 claims belong to exactly one upstream qrels split; none are excluded
+or subsampled. **Pending Member 4 agreement:** use train for development and
+reserve test for final evaluation after settings freeze. BEIR has no dev split;
+disjoint query IDs alone do not establish semantic independence of claims.
+QASPER's held-out dev policy is unchanged.
+
+`manifest.json` records the archive URL/hash, four ZIP member hashes, settings,
+population counts and output checksums. `queries_in_other_split` counts upstream
+membership, not dropped queries. Invalid IDs/text, duplicate judgments, broken
+joins or split coverage fail before writing; no records are silently excluded.
+The script refuses nonempty output directories and writes the manifest last;
+use a fresh directory after an interrupted build or changed chunk settings and
+rebuild affected indexes. Raw/processed data is ignored by Git; retain small
+manifest copies:
+
+```bash
+cp data/processed/scifact/train/manifest.json data/manifests/scifact-train.json
+cp data/processed/scifact/test/manifest.json data/manifests/scifact-test.json
+```

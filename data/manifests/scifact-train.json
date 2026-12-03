@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "dataset": "scifact",
+  "distribution": "beir",
+  "version": "archive-sha256:536e14446a0ba56ed1398ab1055f39fe852686ecad24a6306c80c490fa8e0165",
+  "split": "train",
+  "corpus_split": "shared",
+  "source_file": "scifact.zip",
+  "source_url": "https://public.ukp.informatik.tu-darmstadt.de/thakur/BEIR/datasets/scifact.zip",
+  "source_sha256": "536e14446a0ba56ed1398ab1055f39fe852686ecad24a6306c80c490fa8e0165",
+  "input_sha256": {
+    "scifact/corpus.jsonl": "dec31c8182f3d744c7d2c09423756fd1d17cbef75808db13ba01cc0aab4d1ac6",
+    "scifact/queries.jsonl": "8ff84a7c903f722981cd8d595c022660140c51867b27608a6d4910db86080313",
+    "scifact/qrels/train.tsv": "a53f2114831916c096b6c37d9e54da68cef4efdcdbd5ed46533601af972acf1d",
+    "scifact/qrels/test.tsv": "0864bb985e0ca2367ba217977e72004d549054b2b06666ed9d4825ac7c21284c"
+  },
+  "chunking": {
+    "size_words": 180,
+    "overlap_words": 30,
+    "text_scope": "abstract only; title retained as metadata",
+    "boundaries": "one BEIR abstract per source; exclusive word/character ends"
+  },
+  "annotation_granularity": "document",
+  "relevance_mapping": "qrels.doc_id -> documents.doc_id -> chunk_ids; chunks are not evidence labels",
+  "query_selection": "all query IDs in the chosen upstream qrels split; no subsampling",
+  "experiment_policy": "upstream splits preserved; development/final roles await Member 4 agreement",
+  "counts": {
+    "papers": 5183,
+    "paragraphs": 5183,
+    "chunks": 8424,
+    "source_queries": 1109,
+    "questions": 809,
+    "qrels": 919,
+    "queries_in_other_split": 300,
+    "excluded_corpus_records": 0,
+    "excluded_selected_queries": 0,
+    "upstream_splits": {
+      "train": {
+        "questions": 809,
+        "qrels": 919
+      },
+      "test": {
+        "questions": 300,
+        "qrels": 339
+      }
+    }
+  },
+  "output_sha256": {
+    "paragraphs.jsonl": "dc47e09c23bea61517b13841a4e008e21f2adbb2637564a4970624bc36c108ee",
+    "corpus.jsonl": "e7931871d177221cce5b5f4ef1bc30cd0e4dcafd4204d594edf27ff62e223505",
+    "documents.jsonl": "868498864137e502394b177b39cd552d4e592c816cb8ed4b775ad272cd82b898",
+    "queries.jsonl": "4e7a95de6aa39c7b45fe9d0666592fb3ffe9fd683e815ef5c159bacb8335b149",
+    "qrels.jsonl": "abf6a5e05dcfa4e43ac198c99b9cb2b6353119ba09da8e0fbe83a984dcaccb45"
+  }
+}
