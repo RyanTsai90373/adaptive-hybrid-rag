@@ -1,6 +1,7 @@
 import argparse
 import hashlib
 import json
+import math
 import re
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -34,9 +35,9 @@ def main():
     parser.add_argument("--tokenizer", choices=["regex-lower"], default="regex-lower")
     args = parser.parse_args()
 
-    if args.k1 < 0:
+    if not math.isfinite(args.k1) or args.k1 < 0:
         parser.error("k1 must be nonnegative")
-    if not 0 <= args.b <= 1:
+    if not math.isfinite(args.b) or not 0 <= args.b <= 1:
         parser.error("b must be between 0 and 1")
 
     paths = {name: args.output_dir / name for name in (

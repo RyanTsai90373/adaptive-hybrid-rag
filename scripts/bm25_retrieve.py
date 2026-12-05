@@ -38,7 +38,7 @@ def top_ranked_documents(tokens, index, chunk_ids, top_k, zero_score_order):
 
     # Query term frequency is intentionally ignored: repeated query words should not
     # give a different ranking for the same set of query concepts.
-    for term in set(tokens):
+    for term in sorted(set(tokens)):
         term_postings = postings.get(term, [])
         if not term_postings:
             continue
@@ -101,6 +101,8 @@ def main():
         query_id = query.get("query_id")
         if not isinstance(query_id, str) or not query_id:
             parser.error("queries.jsonl contains a missing or invalid query_id")
+        if not isinstance(query.get("text"), str) or not query["text"].strip():
+            parser.error(f"Query {query_id} has empty or invalid text")
         query_ids.append(query_id)
     if len(set(query_ids)) != len(query_ids):
         parser.error("queries.jsonl contains duplicate query_id values")
@@ -110,8 +112,6 @@ def main():
     args.output.parent.mkdir(parents=True, exist_ok=True)
     with args.output.open("x", encoding="utf-8") as file:
         for query in queries:
-            if not isinstance(query.get("text"), str):
-                parser.error(f"Query {query['query_id']} has non-string text")
             start = time.perf_counter()
             ranked = top_ranked_documents(
                 tokenize(query["text"]), index, chunk_ids, args.top_k, zero_score_order
@@ -124,6 +124,7 @@ def main():
                     "chunk_id": chunk_ids[document_id],
                     "rank": rank,
                     "score": round(score, 6),
+                    "is_padding": score == 0.0,
                     "latency_ms": round(latency_ms, 3),
                 }) + "\n")
 

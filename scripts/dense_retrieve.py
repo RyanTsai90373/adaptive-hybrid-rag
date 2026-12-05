@@ -43,7 +43,8 @@ def main():
     chunk_ids = json.loads((args.index_dir / "chunk_ids.json").read_text(encoding="utf-8"))
     queries = list(read_jsonl(args.processed_dir / "queries.jsonl"))
 
-    model = SentenceTransformer(index_manifest["model"], device=args.device)
+    model = SentenceTransformer(index_manifest["model"], device=args.device,
+                                model_kwargs={"dtype": index_manifest.get("model_dtype", "float32")})
     # Warm up so model loading and kernel compilation are not charged to the first query.
     model.encode(["warm-up query"], normalize_embeddings=True)
 

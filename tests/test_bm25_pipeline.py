@@ -17,6 +17,15 @@ def write_jsonl(path, rows):
 
 
 class Bm25PipelineTest(unittest.TestCase):
+    def test_nonfinite_parameters_rejected_before_output(self):
+        with tempfile.TemporaryDirectory() as directory:
+            for param in ("nan", "inf", "-inf"):
+                output = Path(directory) / param
+                result = subprocess.run([sys.executable, str(BUILD), "--processed-dir", directory,
+                                         "--output-dir", str(output), "--k1=" + param], capture_output=True)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertFalse(output.exists())
+
     def test_build_and_retrieve(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -53,6 +62,12 @@ class Bm25PipelineTest(unittest.TestCase):
             self.assertEqual([(row["chunk_id"], row["rank"], row["score"]) for row in rows[2:]],
                              [("c1", 1, 0.0), ("c2", 2, 0.0)])
             self.assertTrue(run.with_suffix(".manifest.json").exists())
+            self.assertTrue(all(row["is_padding"] for row in rows[2:]))
+            write_jsonl(processed / "queries.jsonl", [{"query_id":"q1", "text":"valid"}, {"query_id":"q2", "text":""}])
+            invalid_run = root / "invalid.jsonl"
+            result = subprocess.run([sys.executable, str(RETRIEVE), "--index-dir", str(index_dir), "--processed-dir", str(processed), "--output", str(invalid_run), "--top-k", "2"], capture_output=True)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertFalse(invalid_run.exists())
 
 
 if __name__ == "__main__":

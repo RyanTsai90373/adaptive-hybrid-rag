@@ -153,6 +153,14 @@ and `latency_ms`.
 
 ## Dense retrieval
 
+For low-memory local indexing use `--device cpu --batch-size 1` and set
+`OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 TOKENIZERS_PARALLELISM=false`.
+The builder tokenizes one chunk and adds one embedding batch at a time; FAISS
+still keeps the complete index in memory. The actual BGE-M3 three-chunk smoke
+test passes on an 8 GB M1 with these settings; full local completion remains
+unverified and may take considerable time. The environment must have compatible
+PyTorch, FAISS and Sentence Transformers versions.
+
 Embed a prepared split with `BAAI/bge-m3` and build an exact FAISS index, then
 retrieve the top 100 chunks for every question:
 
@@ -182,6 +190,36 @@ Each line of the run file is one retrieved chunk:
 query) and repeats on each of that query's rows. A `.manifest.json` next to the
 run records the model, device, latency summary, and checksums. Indexes and runs
 are excluded from Git.
+
+## Hybrid RRF retrieval
+
+Report and handoff pointers: [Member 2 evidence](docs/member2_report_evidence.md),
+[handoff](docs/member2_handoff.md), [architecture PDF](docs/architecture.pdf)
+and [diagram source](scripts/draw_architecture.py). Local development BM25 run
+manifests live under `runs/qasper-train/` and `runs/scifact-train/`; runs are
+Git-ignored and must be transferred separately or regenerated.
+
+Run BM25 and dense retrieval on the same prepared split, then fuse their runs:
+
+```bash
+python scripts/rrf_retrieve.py --processed-dir data/processed/qasper/train \
+  --bm25-run runs/qasper-train/bm25.jsonl \
+  --dense-run runs/qasper-train/dense-bge-m3.jsonl \
+  --bm25-index-manifest data/indexes/qasper-train-bm25/bm25_index_manifest.json \
+  --dense-index-manifest data/indexes/qasper-train-bge-m3/dense_index_manifest.json \
+  --output runs/qasper-train/rrf.jsonl --k 60 --input-depth 100 --output-depth 100
+```
+
+Use corresponding prepared directories and runs for SciFact. The script validates
+checksums and IDs, rejects duplicate chunks and malformed ranks, excludes explicitly
+marked BM25 padding, and orders ties by chunk ID. Regenerate older BM25 runs that
+lack `is_padding`. The recorded per-query time measures offline fusion only, not
+end-to-end retrieval. Candidate depth and RRF k are development defaults and must
+be agreed and frozen with the team. Empty candidate sets have no output rows;
+check query coverage before handing runs to other components.
+
+The BM25 validation changes and RRF implementation received substantial AI coding
+assistance and require team review and validation before submission.
 
 ## Prepare generation inputs
 

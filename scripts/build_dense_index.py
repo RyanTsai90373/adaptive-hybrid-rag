@@ -16,7 +16,55 @@ def read_jsonl(path):
 
 
 def sha256(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    digest = hashlib.sha256()
+    with path.open('rb') as file:
+        for block in iter(lambda: file.read(1024 * 1024), b''):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def build_index(corpus_path, model, batch_size):
+    """Tokenize and embed in bounded batches, preserving corpus order."""
+    if batch_size < 1:
+        raise ValueError('batch-size must be positive')
+    index, chunk_ids, max_tokens, encode_seconds = None, [], 0, 0.0
+    seen = set()
+    texts = []
+    def add_batch():
+        nonlocal index, encode_seconds
+        if not texts:
+            return
+        start = time.perf_counter()
+        vectors = np.asarray(model.encode(texts, batch_size=batch_size, normalize_embeddings=True,
+                                          convert_to_numpy=True, show_progress_bar=False), dtype=np.float32)
+        encode_seconds += time.perf_counter() - start
+        if vectors.ndim != 2 or vectors.shape[0] != len(texts) or not np.isfinite(vectors).all():
+            raise ValueError('invalid embedding batch')
+        if index is None:
+            index = faiss.IndexFlatIP(vectors.shape[1])
+        if vectors.shape[1] != index.d:
+            raise ValueError('embedding dimensions changed')
+        index.add(vectors)
+        texts.clear()
+    for chunk in read_jsonl(corpus_path):
+        chunk_id, text = chunk['chunk_id'], chunk['text']
+        if not isinstance(chunk_id, str) or not chunk_id or chunk_id in seen or not isinstance(text, str):
+            raise ValueError('invalid or duplicate corpus chunk')
+        token_count = len(model.tokenizer(text, truncation=False)['input_ids'])
+        if token_count > model.max_seq_length:
+            raise ValueError(f'chunk {chunk_id} has {token_count} tokens, exceeds {model.max_seq_length}')
+        max_tokens = max(max_tokens, token_count)
+        seen.add(chunk_id)
+        chunk_ids.append(chunk_id)
+        texts.append(text)
+        if len(texts) == batch_size:
+            add_batch()
+            if len(chunk_ids) % 100 == 0:
+                print(f'Indexed {len(chunk_ids)} chunks', flush=True)
+    add_batch()
+    if index is None:
+        raise ValueError('corpus has no chunks')
+    return index, chunk_ids, max_tokens, encode_seconds
 
 
 def main():
@@ -26,7 +74,11 @@ def main():
     parser.add_argument("--model", default="BAAI/bge-m3")
     parser.add_argument("--batch-size", type=int, default=16)
     parser.add_argument("--device", help="Default: sentence-transformers' automatic choice")
+    parser.add_argument("--model-dtype", choices=["float32", "float16"], default="float32",
+                        help="float16 reduces model memory but may change rankings")
     args = parser.parse_args()
+    if args.batch_size < 1:
+        parser.error('batch-size must be positive')
 
     paths = {name: args.output_dir / name
              for name in ("index.faiss", "chunk_ids.json", "dense_index_manifest.json")}
@@ -38,34 +90,24 @@ def main():
     corpus_hash = sha256(corpus_path)
     if corpus_hash != manifest["output_sha256"]["corpus.jsonl"]:
         parser.error("corpus.jsonl differs from the preprocessing manifest")
-    chunks = list(read_jsonl(corpus_path))
-    texts = [chunk["text"] for chunk in chunks]
-
-    model = SentenceTransformer(args.model, device=args.device)
-    # Refuse to build if any chunk would be truncated by the encoder.
-    token_counts = [len(ids) for ids in model.tokenizer(texts)["input_ids"]]
-    if max(token_counts) > model.max_seq_length:
-        parser.error(f"{sum(n > model.max_seq_length for n in token_counts)} chunks exceed "
-                     f"the model limit of {model.max_seq_length} tokens")
-
-    start = time.perf_counter()
-    embeddings = model.encode(texts, batch_size=args.batch_size, normalize_embeddings=True,
-                              convert_to_numpy=True, show_progress_bar=True).astype(np.float32)
-    encode_seconds = time.perf_counter() - start
-
-    # Normalized vectors make inner product equal to cosine similarity.
-    index = faiss.IndexFlatIP(embeddings.shape[1])
-    index.add(embeddings)
+    model = SentenceTransformer(args.model, device=args.device,
+                                model_kwargs={"dtype": args.model_dtype})
+    try:
+        index, chunk_ids, max_tokens, encode_seconds = build_index(corpus_path, model, args.batch_size)
+    except ValueError as error:
+        parser.error(str(error))
     args.output_dir.mkdir(parents=True, exist_ok=True)
     faiss.write_index(index, str(paths["index.faiss"]))
-    paths["chunk_ids.json"].write_text(json.dumps([c["chunk_id"] for c in chunks]) + "\n", encoding="utf-8")
+    paths["chunk_ids.json"].write_text(json.dumps(chunk_ids) + "\n", encoding="utf-8")
 
     result = {
         "schema_version": 1, "dataset": manifest["dataset"], "split": manifest["split"],
         "corpus_sha256": corpus_hash, "model": args.model, "device": str(model.device),
-        "max_seq_length": model.max_seq_length, "max_chunk_tokens": max(token_counts),
-        "embedding_dim": int(embeddings.shape[1]), "similarity": "cosine (IndexFlatIP, normalized)",
-        "counts": {"chunks": len(chunks)}, "encode_seconds": round(encode_seconds, 1),
+        "max_seq_length": model.max_seq_length, "max_chunk_tokens": max_tokens,
+        "embedding_dim": index.d, "similarity": "cosine (IndexFlatIP, normalized)",
+        "counts": {"chunks": len(chunk_ids)}, "encode_seconds": round(encode_seconds, 1),
+        "batch_size": args.batch_size,
+        "model_dtype": args.model_dtype,
         "output_sha256": {name: sha256(paths[name]) for name in ("index.faiss", "chunk_ids.json")},
     }
     paths["dense_index_manifest.json"].write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
