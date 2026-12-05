@@ -1,6 +1,6 @@
 # Member 2 handoff
 
-Status: development work in progress. Final results and team decisions are not yet available. This diagram describes the planned complete pipeline; verify other owners' components before report use: [architecture](architecture.mmd).
+Status: development and held-out retrieval runs completed; quality evaluation and downstream integration remain outstanding. The selected settings and decision timing are documented in [final settings](member2_final_settings.json). This diagram describes the planned complete pipeline; verify other owners' components before report use: [architecture](architecture.mmd).
 
 Mac M1 local float16 development runs are complete under `runs/{qasper,scifact}-train/` (`dense-fp16-mps.jsonl`, `rrf-fp16-mps.jsonl`). Independent RRF verification passed for all 2,593 QASPER queries / 259,300 rows and 809 SciFact queries / 80,900 rows. Both use BM25 and dense top 100 and RRF k=60. Versus the PACE float32 dense runs, top-1 matched on 2,586/2,593 QASPER and 807/809 SciFact queries; mean top-10 set overlap was 99.5141% and 99.7157%, respectively. These compare different hardware and precision, not precision alone, and do not establish retrieval quality. Keep the configurations distinct. Reproduce validation with `python3 scripts/verify_rrf_run.py --processed-dir data/processed/<dataset>/train --run-dir runs/<dataset>-train --dense-name dense-fp16-mps --rrf-name rrf-fp16-mps`.
 
@@ -10,6 +10,6 @@ Local development BM25 runs: `runs/qasper-train/bm25.jsonl` (2,593 queries, 259,
 
 BM25: `scripts/build_bm25_index.py` and `scripts/bm25_retrieve.py`. RRF: `scripts/rrf_retrieve.py`; tests: `tests/test_bm25_pipeline.py` and `tests/test_rrf.py`. See README for commands. RRF rejects runs lacking checksum provenance or explicit BM25 padding flags; older BM25 runs must be regenerated. Fusion is offline, and its timing excludes retrieval and file loading. Existing `latency_ms` is fusion time, not end-to-end time.
 
-Before final runs, agree with Members 3 and 4 on depth, RRF k, padding and zero-result queries; agree on held-out freeze with the team. Member 3 must provide dense runs and corresponding index manifests; Member 4 supplies the evaluator and confirms compatible input. Final rankings, settings, checksums and timing records should be transferred to Members 1, 3 and 4. Current defaults are development settings, not frozen results.
+Member 2 selected RRF k=60 and input/output depth 100, with a 50-chunk reranking handoff; see the settings file for padding and empty-result handling. Member 3 must verify downstream compatibility; Member 4 supplies the evaluator and confirms compatible input. Rankings, settings, checksums and timing records still need to be transferred.
 
 AI-assisted code: BM25 validation changes, RRF and accompanying tests/documentation received substantial AI assistance. Team members must review, understand and verify these changes and accurately disclose actual use in the report.

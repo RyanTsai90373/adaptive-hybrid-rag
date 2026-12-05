@@ -4,11 +4,13 @@
 
 **To:** Member 3 (dense retrieval and reranking) and Member 4 (evaluation)
 
+**Update:** Sequential same-Mac development timing runs were completed and verified; see `docs/member2_local_timing.md`. At the user's request, QASPER dev and SciFact test BM25/dense/RRF runs were completed locally using preselected settings (RRF k=60, depth 100; BGE-M3 float16/MPS). Member 2 confirmed the settings after producing the runs, not through a prospective team-wide freeze; see `docs/member2_final_settings.json`. SciFact's identical corpus index was reused with checksums and recorded provenance. All RRF ranks/scores and input/output hashes were independently verified, not retrieval quality or QA. See `docs/member2_stage_log.md` for split-overlap caveats. Earlier ZIPs contain historical versions of this document.
+
 ## Current status
 
 BM25 and RRF are implemented. Development runs for BM25, dense retrieval and RRF have been produced for both QASPER train and SciFact train. Local Mac float16 RRF runs and PACE GPU float32 RRF runs passed independent checks of input/output hashes, query coverage, ranks and recomputed RRF scores. These checks establish run consistency, **not retrieval quality**.
 
-All runs described here are **development results**. QASPER dev and SciFact test have not been run as final held-out evaluations in this workflow. RRF settings are provisional until the team agrees and freezes them.
+Train runs below are **development results**. Separate held-out retrieval runs exist; they are not scored final evaluations. Member 2's selected settings are recorded separately.
 
 ## Implementations
 
@@ -29,7 +31,7 @@ The full test suite was rerun on December 5 after the float16 changes: 32 tests 
 | QASPER train | 2,593 | 100 | 259,300 | Passed |
 | SciFact train | 809 | 100 | 80,900 | Passed |
 
-**Provisional RRF configuration:** `k=60`, input depth 100 per retriever, output depth 100, marked BM25 padding excluded. These values are not yet a team-frozen final configuration.
+**Member 2 selected RRF configuration:** `k=60`, input depth 100 per retriever, output depth 100, marked BM25 padding excluded. The decision timing is documented in `docs/member2_final_settings.json`.
 
 Local float16/MPS files, relative to the repository root:
 
@@ -62,17 +64,17 @@ Replace `qasper` with `scifact` for SciFact. The RRF run rows contain `query_id`
 
 - Check that the chunk IDs, ordering and metadata in each RRF run match the reranker interface and the same prepared corpus.
 - Agree on the RRF input/output depths, the reranking candidate pool, padding handling and treatment of a query with no eligible candidates. Always-rerank and adaptive-rerank should use the same pool and cross-encoder.
-- Treat the current runs and settings as development inputs until the team freezes the final configuration. Record which dense model, precision and run are used.
+- Use the held-out runs and selected configuration in `docs/member2_final_settings.json`; record dense model, precision and exact run. Member 3's implementation and candidate-pool handling remain to be verified.
 
 **Member 4**
 
 - Use the matching query IDs, corpus and qrels/gold files for each run. Check evaluator compatibility, query coverage, paragraph/document deduplication, evidence eligibility and exclusions before scoring.
 - Compute retrieval metrics separately from QA, and record the exact run, manifest, settings, timing method and result file behind every reported number. No retrieval quality numbers are claimed in this handoff.
-- Coordinate consistent timing and final held-out evaluation after configuration freeze.
+- Coordinate consistent timing and held-out evaluation; the decision timing and split-overlap caveats must remain visible.
 
 ## Remaining Member 2 work
 
-1. Agree and freeze the final RRF and candidate-pool settings; produce held-out QASPER dev and SciFact test BM25/dense/RRF runs under the agreed protocol.
+1. Deliver the selected configuration and held-out runs. If settings are changed later, consider held-out validity and whether a rerun is needed.
 2. Obtain comparable timing measurements and complete the report-to-code/results index; ensure the correct files are included in the shared package.
 3. Check the final architecture diagram against the implemented system; prepare Member 2's own report material, citations, lessons learned and truthful AI disclosure.
 4. Review the final paper and submit the individual team dynamics form.

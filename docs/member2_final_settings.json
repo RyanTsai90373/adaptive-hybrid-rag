@@ -1,0 +1,12 @@
+{
+  "decision_date": "2026-12-05",
+  "decision_authority": "Member 2, per user instruction",
+  "decision_timing": "Confirmed after the held-out retrieval runs were produced; settings were selected from development before those runs. This is not evidence of a prospective team-wide freeze.",
+  "datasets": {"qasper": "dev", "scifact": "test"},
+  "bm25": {"k1": 1.5, "b": 0.75, "tokenizer": "regex-lower", "depth": 100},
+  "dense": {"model": "BAAI/bge-m3", "model_revision": "not pinned", "model_dtype": "float16", "device": "mps", "index": "normalized FAISS IndexFlatIP", "depth": 100},
+  "rrf": {"k": 60, "input_depth": 100, "output_depth": 100, "padding": "exclude rows marked BM25 padding", "duplicate_handling": "reject duplicate chunk IDs within a run", "tie_break": "chunk_id ascending"},
+  "reranking_handoff": {"candidate_pool": "first 50 fused chunks", "fewer_than_50": "provide all available candidates", "empty": "report no candidates; do not fabricate passages", "status": "handoff contract, downstream behavior not verified"},
+  "run_hashes": {"qasper_dev_rrf_sha256": "6b830eb1a1ae7c0e206cbb747db12553b74baacba5df47f6e30b6e06c72f54e6", "scifact_test_rrf_sha256": "5fd2b8783e73c4b39164ed946ce413916f94c352db4a2b535f9cdff96ce0a632"},
+  "limitations": ["Retrieval quality and QA are not yet evaluated", "Final held-out results were generated before this confirmation", "Do not tune using held-out outcomes", "SciFact test reuses an identical-corpus train dense index with recorded provenance"]
+}

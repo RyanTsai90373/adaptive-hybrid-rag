@@ -156,10 +156,13 @@ and `latency_ms`.
 For low-memory local indexing use `--device cpu --batch-size 1` and set
 `OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 TOKENIZERS_PARALLELISM=false`.
 The builder tokenizes one chunk and adds one embedding batch at a time; FAISS
-still keeps the complete index in memory. The actual BGE-M3 three-chunk smoke
-test passes on an 8 GB M1 with these settings; full local completion remains
-unverified and may take considerable time. The environment must have compatible
-PyTorch, FAISS and Sentence Transformers versions.
+still keeps the complete index in memory. Both train corpora were indexed and
+retrieved locally on an 8 GB M1 using MPS, batch size 1, and `--model-dtype
+float16`. Their RRF runs were independently checked; this does not verify
+retrieval quality. Float16 may change rankings and must be labeled separately
+from float32. See `docs/member2_stage_log.md` for held-out status and remaining
+decisions. The environment must have compatible PyTorch, FAISS and Sentence
+Transformers versions.
 
 Embed a prepared split with `BAAI/bge-m3` and build an exact FAISS index, then
 retrieve the top 100 chunks for every question:
@@ -195,9 +198,18 @@ are excluded from Git.
 
 Report and handoff pointers: [Member 2 evidence](docs/member2_report_evidence.md),
 [handoff](docs/member2_handoff.md), [architecture PDF](docs/architecture.pdf)
-and [diagram source](scripts/draw_architecture.py). Local development BM25 run
+and [diagram source](scripts/draw_architecture.py). See [local timing](docs/member2_local_timing.md)
+and the [stage log](docs/member2_stage_log.md) for current evidence and pending work. Local development BM25 run
 manifests live under `runs/qasper-train/` and `runs/scifact-train/`; runs are
 Git-ignored and must be transferred separately or regenerated.
+
+Held-out retrieval runs for QASPER dev and SciFact test are under
+`runs/qasper-dev-provisional/` and `runs/scifact-test-provisional/`. Both were
+generated locally using the preselected development settings and verified for
+run integrity, not retrieval quality. See `scripts/local_heldout_provisional.sh`
+and `docs/member2_stage_log.md`. Member 2 confirmed the chosen settings after
+the runs were produced; this is not a prospective team-wide freeze. See
+`docs/member2_final_settings.json`. Do not tune repeatedly on held-out results.
 
 Run BM25 and dense retrieval on the same prepared split, then fuse their runs:
 
@@ -214,8 +226,7 @@ Use corresponding prepared directories and runs for SciFact. The script validate
 checksums and IDs, rejects duplicate chunks and malformed ranks, excludes explicitly
 marked BM25 padding, and orders ties by chunk ID. Regenerate older BM25 runs that
 lack `is_padding`. The recorded per-query time measures offline fusion only, not
-end-to-end retrieval. Candidate depth and RRF k are development defaults and must
-be agreed and frozen with the team. Empty candidate sets have no output rows;
+end-to-end retrieval. Member 2 chose k=60 and input/output depth 100. Empty candidate sets have no output rows;
 check query coverage before handing runs to other components.
 
 The BM25 validation changes and RRF implementation received substantial AI coding
