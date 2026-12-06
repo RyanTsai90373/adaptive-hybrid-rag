@@ -121,7 +121,8 @@ $G=.0023351335251284196$. Triggered queries use exactly the same model and
 50-chunk pool as always-rerank.
 
 Threshold selection uses train only: 12 agreement thresholds and 21 gap
-quantiles, minimizing mean rerank rate subject to retaining at least 90\%
+thresholds, taken from 19 gap quantiles plus zero and an above-maximum bound,
+minimizing mean rerank rate subject to retaining at least 90\%
 of always-rerank's nDCG@10 improvement over RRF on each benchmark, or matching
 always-rerank where it does not help. We also examine a secondary
 per-benchmark gate selected by the same rule before held-out scoring. These
@@ -276,9 +277,12 @@ the cross-encoder contributes approximately 169 ms per SciFact query and
 gate are inexpensive. The shared gate lowers mean totals from 188.5 to
 161.7 ms on SciFact and 112.2 to 96.2 ms on QASPER, approximately 14\% on
 both. Its p95 changes little because most queries still invoke the model.
-Reported pair counts are 12,500 instead of 15,000 for SciFact and 41,700
-instead of 50,250 for QASPER; an invocation here means a query-level rerank,
-which processes 50 pairs in batches of 16, rather than one pair or batch.
+In this benchmark the gate scores 12,600 pairs instead of 15,000 for SciFact
+and 41,700 instead of 50,250 for QASPER; an invocation here means a
+query-level rerank, which processes 50 pairs in batches of 16, rather than one
+pair or batch. Its SciFact rate is 252/300 rather than the 250/300 of the
+quality run: the rebuilt indexes discussed next shift the confidence signals,
+and with them a net two gate decisions.
 
 Dense indexes were rebuilt on the M5 for timing. Their float16 vectors
 differ slightly from the quality-run indexes: top-50 pool sets match for
@@ -353,9 +357,10 @@ passage discusses AMR baseline evaluation, but comes from a different paper.
 The source link is valid while the answer fails the question's intended
 context. Saved examples include exact supplied passages and references.
 
-Across the 500 answers, 37 are rejected: 29 list citations without placing
-them in the answer text, 4 use unavailable labels, and 4 attempt abstention
-without the required response text. These failures score zero. Every accepted
+Across the 500 answers, 37 are rejected: 29 list citation labels that do not
+match the labels used in the answer text, 18 of them placing none there at
+all; 4 use unavailable labels; and 4 attempt abstention without the required
+response text. These failures score zero. Every accepted
 answer has citations resolving to supplied context. Generation averages
 7.2--8.1 s per answer with roughly 2.1--2.3k prompt tokens and 75--90 output
 tokens. This dwarfs the roughly 16--27 ms mean retrieval savings, so the
