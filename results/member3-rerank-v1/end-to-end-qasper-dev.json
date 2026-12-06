@@ -1,0 +1,336 @@
+{
+  "faiss_threads": 1,
+  "scope": "For every held-out query, in one warm process on one device, this measures each stage in sequence: BM25, dense encoding + FAISS search, RRF, the adaptive gate (agreement + gap), and cross-encoder scoring + sorting of the 50-chunk pool. Per-query system latency is the sum of the stages that system executes:",
+  "dataset": "qasper",
+  "split": "dev",
+  "queries": 1005,
+  "trials": 3,
+  "device": "mps",
+  "batch_size": 16,
+  "dense_model": "BAAI/bge-m3",
+  "dense_revision": "5617a9f61b028005a4858fdac845db406aefb181",
+  "dense_dtype": "float16",
+  "cross_encoder": "cross-encoder/ms-marco-MiniLM-L6-v2",
+  "cross_revision": "233902d25c440f23af6f7d6e94d2946bac0bee0a",
+  "pool_depth": 50,
+  "policies": {
+    "adaptive": "results/member3-rerank-v1/adaptive-policy.json",
+    "adaptive_per_benchmark": "results/member3-rerank-v1/adaptive-policy-per-benchmark-qasper.json"
+  },
+  "policy_sha256": {
+    "adaptive": "9d38deea03c8f282c1722ffc27b22d2e92f026463d619cb60e301ed4d2cc5f3a",
+    "adaptive_per_benchmark": "749f455aff2616366b8f9f4ad836fe0bed1f8b0101e71f2042f302300df534b6"
+  },
+  "fused_ranking_vs_evaluated_rrf": {
+    "identical_ranking": 15,
+    "identical_pool_set": 886,
+    "queries": 1005
+  },
+  "median_over_trials": {
+    "systems": {
+      "bm25": {
+        "mean_ms": 2.6882381542288556,
+        "p50_ms": 2.613084,
+        "p95_ms": 4.764791
+      },
+      "dense": {
+        "mean_ms": 14.779197111442786,
+        "p50_ms": 14.565459,
+        "p95_ms": 16.520959
+      },
+      "rrf": {
+        "mean_ms": 17.520298780099502,
+        "p50_ms": 17.266917,
+        "p95_ms": 21.105584
+      },
+      "always": {
+        "mean_ms": 112.22260178308457,
+        "p50_ms": 111.826292,
+        "p95_ms": 137.104625
+      },
+      "adaptive": {
+        "mean_ms": 96.22974755124378,
+        "p50_ms": 108.34441699999999,
+        "p95_ms": 135.817666
+      },
+      "adaptive_per_benchmark": {
+        "mean_ms": 96.99375398507463,
+        "p50_ms": 108.98345800000001,
+        "p95_ms": 135.817666
+      }
+    },
+    "stages": {
+      "bm25": {
+        "mean_ms": 2.6882381542288556,
+        "p50_ms": 2.613084,
+        "p95_ms": 4.764791
+      },
+      "dense": {
+        "mean_ms": 14.779197111442786,
+        "p50_ms": 14.565459,
+        "p95_ms": 16.520959
+      },
+      "fusion": {
+        "mean_ms": 0.046950972139303486,
+        "p50_ms": 0.046417,
+        "p95_ms": 0.051833
+      },
+      "gate": {
+        "mean_ms": 0.003907044776119403,
+        "p50_ms": 0.003834,
+        "p95_ms": 0.004583
+      },
+      "cross_encoder": {
+        "mean_ms": 94.70230300298508,
+        "p50_ms": 94.414584,
+        "p95_ms": 117.672875
+      }
+    }
+  },
+  "per_trial": [
+    {
+      "systems": {
+        "bm25": {
+          "count": 1005,
+          "mean_ms": 2.6882381542288556,
+          "p50_ms": 2.613084,
+          "p95_ms": 4.777167
+        },
+        "dense": {
+          "count": 1005,
+          "mean_ms": 14.900593372139303,
+          "p50_ms": 14.640125,
+          "p95_ms": 16.7075
+        },
+        "rrf": {
+          "count": 1005,
+          "mean_ms": 17.63611431243781,
+          "p50_ms": 17.417416,
+          "p95_ms": 21.157791999999997
+        },
+        "always": {
+          "count": 1005,
+          "mean_ms": 112.45501692039801,
+          "p50_ms": 112.14554199999999,
+          "p95_ms": 136.907125
+        },
+        "adaptive": {
+          "count": 1005,
+          "mean_ms": 96.4461999243781,
+          "p50_ms": 108.50058399999999,
+          "p95_ms": 136.08445799999998
+        },
+        "adaptive_per_benchmark": {
+          "count": 1005,
+          "mean_ms": 97.21133661791045,
+          "p50_ms": 109.116083,
+          "p95_ms": 136.08445799999998
+        }
+      },
+      "stages": {
+        "bm25": {
+          "count": 1005,
+          "mean_ms": 2.6882381542288556,
+          "p50_ms": 2.613084,
+          "p95_ms": 4.777167
+        },
+        "dense": {
+          "count": 1005,
+          "mean_ms": 14.900593372139303,
+          "p50_ms": 14.640125,
+          "p95_ms": 16.7075
+        },
+        "fusion": {
+          "count": 1005,
+          "mean_ms": 0.04728278606965174,
+          "p50_ms": 0.046708,
+          "p95_ms": 0.051833
+        },
+        "gate": {
+          "count": 1005,
+          "mean_ms": 0.0038570119402985075,
+          "p50_ms": 0.003792,
+          "p95_ms": 0.0045
+        },
+        "cross_encoder": {
+          "count": 1005,
+          "mean_ms": 94.8189026079602,
+          "p50_ms": 94.537583,
+          "p95_ms": 117.672875
+        }
+      },
+      "rerank_rate": {
+        "adaptive": 0.8298507462686567,
+        "adaptive_per_benchmark": 0.8338308457711443
+      }
+    },
+    {
+      "systems": {
+        "bm25": {
+          "count": 1005,
+          "mean_ms": 2.6879840766169156,
+          "p50_ms": 2.617042,
+          "p95_ms": 4.73025
+        },
+        "dense": {
+          "count": 1005,
+          "mean_ms": 14.759931425870647,
+          "p50_ms": 14.518584,
+          "p95_ms": 16.520959
+        },
+        "rrf": {
+          "count": 1005,
+          "mean_ms": 17.494322140298507,
+          "p50_ms": 17.200708000000002,
+          "p95_ms": 20.999834
+        },
+        "always": {
+          "count": 1005,
+          "mean_ms": 112.12543370348259,
+          "p50_ms": 111.826292,
+          "p95_ms": 137.104625
+        },
+        "adaptive": {
+          "count": 1005,
+          "mean_ms": 96.15327656915423,
+          "p50_ms": 108.264084,
+          "p95_ms": 135.749625
+        },
+        "adaptive_per_benchmark": {
+          "count": 1005,
+          "mean_ms": 96.91658477810945,
+          "p50_ms": 108.889625,
+          "p95_ms": 135.749625
+        }
+      },
+      "stages": {
+        "bm25": {
+          "count": 1005,
+          "mean_ms": 2.6879840766169156,
+          "p50_ms": 2.617042,
+          "p95_ms": 4.73025
+        },
+        "dense": {
+          "count": 1005,
+          "mean_ms": 14.759931425870647,
+          "p50_ms": 14.518584,
+          "p95_ms": 16.520959
+        },
+        "fusion": {
+          "count": 1005,
+          "mean_ms": 0.04640663781094527,
+          "p50_ms": 0.046,
+          "p95_ms": 0.050459
+        },
+        "gate": {
+          "count": 1005,
+          "mean_ms": 0.003907044776119403,
+          "p50_ms": 0.003834,
+          "p95_ms": 0.004583
+        },
+        "cross_encoder": {
+          "count": 1005,
+          "mean_ms": 94.63111156318408,
+          "p50_ms": 94.282125,
+          "p95_ms": 117.541625
+        }
+      },
+      "rerank_rate": {
+        "adaptive": 0.8298507462686567,
+        "adaptive_per_benchmark": 0.8338308457711443
+      }
+    },
+    {
+      "systems": {
+        "bm25": {
+          "count": 1005,
+          "mean_ms": 2.694150696517413,
+          "p50_ms": 2.603167,
+          "p95_ms": 4.764791
+        },
+        "dense": {
+          "count": 1005,
+          "mean_ms": 14.779197111442786,
+          "p50_ms": 14.565459,
+          "p95_ms": 16.511584
+        },
+        "rrf": {
+          "count": 1005,
+          "mean_ms": 17.520298780099502,
+          "p50_ms": 17.266917,
+          "p95_ms": 21.105584
+        },
+        "always": {
+          "count": 1005,
+          "mean_ms": 112.22260178308457,
+          "p50_ms": 111.77508399999999,
+          "p95_ms": 137.572583
+        },
+        "adaptive": {
+          "count": 1005,
+          "mean_ms": 96.22974755124378,
+          "p50_ms": 108.34441699999999,
+          "p95_ms": 135.817666
+        },
+        "adaptive_per_benchmark": {
+          "count": 1005,
+          "mean_ms": 96.99375398507463,
+          "p50_ms": 108.98345800000001,
+          "p95_ms": 135.817666
+        }
+      },
+      "stages": {
+        "bm25": {
+          "count": 1005,
+          "mean_ms": 2.694150696517413,
+          "p50_ms": 2.603167,
+          "p95_ms": 4.764791
+        },
+        "dense": {
+          "count": 1005,
+          "mean_ms": 14.779197111442786,
+          "p50_ms": 14.565459,
+          "p95_ms": 16.511584
+        },
+        "fusion": {
+          "count": 1005,
+          "mean_ms": 0.046950972139303486,
+          "p50_ms": 0.046417,
+          "p95_ms": 0.052166
+        },
+        "gate": {
+          "count": 1005,
+          "mean_ms": 0.00395332039800995,
+          "p50_ms": 0.003875,
+          "p95_ms": 0.004667
+        },
+        "cross_encoder": {
+          "count": 1005,
+          "mean_ms": 94.70230300298508,
+          "p50_ms": 94.414584,
+          "p95_ms": 117.857334
+        }
+      },
+      "rerank_rate": {
+        "adaptive": 0.8298507462686567,
+        "adaptive_per_benchmark": 0.8338308457711443
+      }
+    }
+  ],
+  "estimator": "nearest-rank percentiles over one latency per query; median of per-trial statistics",
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.2-arm64-arm-64bit",
+    "torch": "2.15.0",
+    "sentence_transformers": "6.2.0",
+    "faiss": "1.15.1"
+  },
+  "input_sha256": {
+    "corpus.jsonl": "56defa21bc41d929a10033cce2a42df60dc2842bcd67ddf018fd327808a126e6",
+    "queries.jsonl": "8af2d4bac31a8ea50d0208971b67c684263ff2cb14a747cc45718dd8c994ef5d",
+    "reference_rrf": "6b830eb1a1ae7c0e206cbb747db12553b74baacba5df47f6e30b6e06c72f54e6"
+  },
+  "output_sha256": {
+    "end-to-end.jsonl": "73133a64a61816ce3ba1b54c242efdcdf98781f85bc3c2af5e7d13ef13341670"
+  }
+}

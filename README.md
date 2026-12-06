@@ -194,6 +194,14 @@ query) and repeats on each of that query's rows. A `.manifest.json` next to the
 run records the model, device, latency summary, and checksums. Indexes and runs
 are excluded from Git.
 
+`dense_retrieve.py` validates every input before writing output: depth must be
+positive and no larger than the index, index and ID counts must match, query IDs
+must be unique with nonempty text, queries that the encoder would truncate are
+refused, the model dimension must equal the index dimension, and FAISS `-1`
+sentinels or duplicate neighbors abort the run (a failed run deletes its partial
+file). `--revision` pins the model; the manifest records the resolved revision,
+dtype, device and library versions. Tests: `tests/test_dense_retrieve.py`.
+
 ## Hybrid RRF retrieval
 
 Report and handoff pointers: [Member 2 evidence](docs/member2_report_evidence.md),
@@ -233,6 +241,31 @@ check query coverage before handing runs to other components.
 
 The BM25 validation changes and RRF implementation received substantial AI coding
 assistance and require team review and validation before submission.
+
+## Cross-encoder reranking and adaptive policy
+
+Member 3's component. Method, frozen thresholds, results and the report-to-code
+map are in [docs/member3_reranking.md](docs/member3_reranking.md); compact
+evidence is in `results/member3-rerank-v1/`. With the prepared data and the
+BM25/dense/RRF runs from `handoff/member2-retrieval-v1.zip` in place, one
+command reproduces train scoring, threshold selection, held-out always/adaptive
+runs, live adaptive timing, verification and evaluation:
+
+```bash
+bash scripts/run_member3_rerank.sh
+```
+
+## End-to-end cited QA (final run)
+
+`scripts/run_member3_qa.sh` runs the final QA experiment with the commands
+below: a fixed 100-question QASPER dev workload, top-10 chunks (16,000
+characters) from each of the five systems, frozen `qwen3:8b` settings
+(`num_ctx` 16384), cited generation, token-F1 scoring and a summary with
+provenance checks and examples (`scripts/summarize_member3_qa.py`). Results,
+compressed answer files and the frozen configuration are in
+`results/member3-qa-v1/`; see `qa-examples.md` for answers with their cited
+chunks and papers. SciFact has no reference answers and is evaluated for
+retrieval only.
 
 ## Prepare generation inputs
 

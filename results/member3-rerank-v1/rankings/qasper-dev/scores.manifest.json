@@ -1,0 +1,39 @@
+{
+  "dataset": "qasper",
+  "split": "dev",
+  "phase": "heldout",
+  "model": "cross-encoder/ms-marco-MiniLM-L6-v2",
+  "model_revision": "233902d25c440f23af6f7d6e94d2946bac0bee0a",
+  "max_length": 512,
+  "truncation": "cross-encoder tokenizer truncates query-passage pair to 512 tokens",
+  "candidate_depth": 50,
+  "agreement_depth": 10,
+  "agreement": "intersection size divided by agreement depth; BM25 padding removed",
+  "gap": "RRF score at rank 1 minus rank 2",
+  "device": "mps",
+  "batch_size": 16,
+  "input_sha256": {
+    "rrf": "6b830eb1a1ae7c0e206cbb747db12553b74baacba5df47f6e30b6e06c72f54e6",
+    "bm25": "7e4a36eedd54bece1c1ca03a8d937e3a880cabde22575f88e576d3d6677ce557",
+    "dense": "135a150c2e0490bb364ad2d36adf8df3dae591be9b1eb73b42693c0d6b73e056",
+    "corpus.jsonl": "56defa21bc41d929a10033cce2a42df60dc2842bcd67ddf018fd327808a126e6",
+    "queries.jsonl": "8af2d4bac31a8ea50d0208971b67c684263ff2cb14a747cc45718dd8c994ef5d",
+    "policy": [
+      "749f455aff2616366b8f9f4ad836fe0bed1f8b0101e71f2042f302300df534b6",
+      "9d38deea03c8f282c1722ffc27b22d2e92f026463d619cb60e301ed4d2cc5f3a"
+    ]
+  },
+  "output_sha256": {
+    "scores.jsonl": "bd15fd8aedaa80933c8fe331376018a8ff96c1ce754a1e8e26fe6f2596ea5c64"
+  },
+  "queries": 1005,
+  "timing": "per-query cross-encoder scoring of the whole pool (= always-rerank stage cost); after one warm-up call; cached scores are not adaptive runtime",
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.2-arm64-arm-64bit",
+    "machine": "arm64",
+    "torch": "2.15.0",
+    "transformers": "5.22.1",
+    "sentence_transformers": "6.2.0"
+  }
+}

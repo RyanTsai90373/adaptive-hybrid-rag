@@ -1,0 +1,39 @@
+{
+  "dataset": "scifact",
+  "split": "test",
+  "phase": "heldout",
+  "model": "cross-encoder/ms-marco-MiniLM-L6-v2",
+  "model_revision": "233902d25c440f23af6f7d6e94d2946bac0bee0a",
+  "max_length": 512,
+  "truncation": "cross-encoder tokenizer truncates query-passage pair to 512 tokens",
+  "candidate_depth": 50,
+  "agreement_depth": 10,
+  "agreement": "intersection size divided by agreement depth; BM25 padding removed",
+  "gap": "RRF score at rank 1 minus rank 2",
+  "device": "mps",
+  "batch_size": 16,
+  "input_sha256": {
+    "rrf": "5fd2b8783e73c4b39164ed946ce413916f94c352db4a2b535f9cdff96ce0a632",
+    "bm25": "6b18757e5115ea2c3400a545e1a0203f3f416f851762930beb1a6e0a88084230",
+    "dense": "b6b892230a8615a7d552ff49d86b48d796f17713a2c1df8cb4400563ebc7069b",
+    "corpus.jsonl": "e7931871d177221cce5b5f4ef1bc30cd0e4dcafd4204d594edf27ff62e223505",
+    "queries.jsonl": "4b2292346898f7280409175c4b01b79381173785996ae4699589bc01f04b8de9",
+    "policy": [
+      "5621a603ff66b869ab7d5f4b97540e7368e9b04a10c633b1e265de846123e3a0",
+      "9d38deea03c8f282c1722ffc27b22d2e92f026463d619cb60e301ed4d2cc5f3a"
+    ]
+  },
+  "output_sha256": {
+    "scores.jsonl": "2f6282f725fcb576574cbd162e08b600fa3e8c4c0c444e061f2cc05b16c8ebda"
+  },
+  "queries": 300,
+  "timing": "per-query cross-encoder scoring of the whole pool (= always-rerank stage cost); after one warm-up call; cached scores are not adaptive runtime",
+  "environment": {
+    "python": "3.11.16",
+    "platform": "macOS-26.6.2-arm64-arm-64bit",
+    "machine": "arm64",
+    "torch": "2.15.0",
+    "transformers": "5.22.1",
+    "sentence_transformers": "6.2.0"
+  }
+}

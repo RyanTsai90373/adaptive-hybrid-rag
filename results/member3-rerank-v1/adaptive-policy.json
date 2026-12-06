@@ -1,0 +1,53 @@
+{
+  "status": "frozen",
+  "tuning_split": "train only",
+  "selection_rule": "lowest mean rerank rate s.t. each benchmark keeps >= 90% of always-rerank nDCG@10 gain over RRF; shared thresholds",
+  "gate": "rerank if agreement < agreement_threshold or gap < gap_threshold",
+  "agreement_threshold": 0.1,
+  "gap_threshold": 0.0023351335251284196,
+  "retain": 0.9,
+  "metric": "nDCG@10",
+  "candidate_depth": 50,
+  "agreement_depth": 10,
+  "model": "cross-encoder/ms-marco-MiniLM-L6-v2",
+  "model_revision": "233902d25c440f23af6f7d6e94d2946bac0bee0a",
+  "training_baselines": {
+    "scifact": {
+      "rrf_ndcg@10": 0.705656806202154,
+      "always_ndcg@10": 0.7075091032923102
+    },
+    "qasper": {
+      "rrf_ndcg@10": 0.12947739515756307,
+      "always_ndcg@10": 0.15088006941621143
+    }
+  },
+  "training_results": {
+    "scifact": {
+      "queries": 809,
+      "rerank_rate": 0.8677379480840544,
+      "recall": 0.8272764730119491,
+      "rr": 0.67945288127612,
+      "ndcg": 0.7103438275468855,
+      "hit": 0.8417799752781211
+    },
+    "qasper": {
+      "queries": 1836,
+      "rerank_rate": 0.8382352941176471,
+      "recall": 0.22854140533879086,
+      "rr": 0.1342028478057889,
+      "ndcg": 0.14898345791097625,
+      "hit": 0.264161220043573
+    }
+  },
+  "mean_rerank_rate": 0.8529866211008508,
+  "feasible_gates": 169,
+  "input_score_sha256": {
+    "runs/rerank-dev/scifact-train-scores.jsonl": "9e27ef0fe97783913b0b8312b06bab6465a9273b354ca74c67b2cfd9c3a03d06",
+    "runs/rerank-dev/qasper-train-scores.jsonl": "4f9e4e0cfbf658bdd55a1252f2e9d83313b0c90400ae6a6f7705395ab9031894"
+  },
+  "limitations": [
+    "in-sample threshold selection on train; no cross-validation",
+    "shared thresholds across benchmarks",
+    "held-out labels never consulted"
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "retriever": "adaptive-rerank",
+  "dataset": "scifact",
+  "split": "test",
+  "corpus_sha256": "e7931871d177221cce5b5f4ef1bc30cd0e4dcafd4204d594edf27ff62e223505",
+  "input_sha256": {
+    "queries.jsonl": "4b2292346898f7280409175c4b01b79381173785996ae4699589bc01f04b8de9",
+    "cached_scores": "2f6282f725fcb576574cbd162e08b600fa3e8c4c0c444e061f2cc05b16c8ebda",
+    "policy": "5621a603ff66b869ab7d5f4b97540e7368e9b04a10c633b1e265de846123e3a0"
+  },
+  "output_sha256": {
+    "adaptive-pb.jsonl": "6bad493a210dc9442919046a2bd24bceed4769d858ee1f9d7d145ff4bc9b46c1",
+    "adaptive-pb.decisions.jsonl": "285bbeafcddc78427ece5afd139d659abc9197235678b90ef7fbfc68b492e234"
+  },
+  "model": "cross-encoder/ms-marco-MiniLM-L6-v2",
+  "model_revision": "233902d25c440f23af6f7d6e94d2946bac0bee0a",
+  "candidate_depth": 50,
+  "rerank_rate": 0.06666666666666667,
+  "counts": {
+    "queries": 300,
+    "reranked": 20
+  },
+  "score_semantics": "1/rank; raw cross scores in cached score file",
+  "latency_scope": "offline policy/sorting only; cross scores precomputed; not online or end-to-end latency"
+}
