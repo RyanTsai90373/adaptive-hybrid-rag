@@ -1,0 +1,168 @@
+{
+  "purpose": "Independent cross-check of QASPER dev retrieval metrics: Member 4 evaluator (scripts/eval_retrieval.py on origin/BM25, commit e093944) vs scripts/evaluate_retrieval.py used in heldout-summary.json",
+  "how": "Run files copied unchanged; Member 4 evaluator requires split/top_k/retriever manifest fields, which were added to the copied manifests only (dev, 100, system name). Default all-evidence-mapped eligibility.",
+  "eligibility": {
+    "policy": "all-evidence-mapped",
+    "eligible_queries": 646,
+    "total_queries": 1005,
+    "mean_gold_paragraphs": 1.918,
+    "excluded_queries": 359,
+    "excluded_by_reason": {
+      "annotation_without_evidence": 38,
+      "answerability:disagreement": 75,
+      "answerability:unanswerable": 60,
+      "unmapped_evidence:ambiguous": 6,
+      "unmapped_evidence:figure_or_table": 142,
+      "unmapped_evidence:section_heading": 38
+    },
+    "partially_mapped_excluded": 242
+  },
+  "max_abs_difference_over_9_metrics_x_6_systems": 4.95e-07,
+  "difference_cause": "Member 4 evaluator rounds to 6 decimals",
+  "member4_metrics": {
+    "bm25": {
+      "recall_at": {
+        "1": 0.040342,
+        "5": 0.139302,
+        "10": 0.193808,
+        "20": 0.260157,
+        "100": 0.401967
+      },
+      "recall_at_chunk_depth": {
+        "1": 0.040342,
+        "5": 0.138992,
+        "10": 0.193808,
+        "20": 0.258609,
+        "100": 0.401967
+      },
+      "hit_rate_at": {
+        "1": 0.058824,
+        "5": 0.190402,
+        "10": 0.25387,
+        "20": 0.331269,
+        "100": 0.493808
+      },
+      "mrr_at_10": 0.119663
+    },
+    "dense": {
+      "recall_at": {
+        "1": 0.052554,
+        "5": 0.180063,
+        "10": 0.239176,
+        "20": 0.307408,
+        "100": 0.464263
+      },
+      "recall_at_chunk_depth": {
+        "1": 0.052554,
+        "5": 0.179547,
+        "10": 0.239176,
+        "20": 0.307408,
+        "100": 0.464263
+      },
+      "hit_rate_at": {
+        "1": 0.077399,
+        "5": 0.243034,
+        "10": 0.309598,
+        "20": 0.385449,
+        "100": 0.568111
+      },
+      "mrr_at_10": 0.144013
+    },
+    "rrf": {
+      "recall_at": {
+        "1": 0.066142,
+        "5": 0.199802,
+        "10": 0.283032,
+        "20": 0.32908,
+        "100": 0.461843
+      },
+      "recall_at_chunk_depth": {
+        "1": 0.066142,
+        "5": 0.198254,
+        "10": 0.280014,
+        "20": 0.326964,
+        "100": 0.461843
+      },
+      "hit_rate_at": {
+        "1": 0.094427,
+        "5": 0.264706,
+        "10": 0.349845,
+        "20": 0.405573,
+        "100": 0.56192
+      },
+      "mrr_at_10": 0.16646
+    },
+    "always": {
+      "recall_at": {
+        "1": 0.079094,
+        "5": 0.2344,
+        "10": 0.298512,
+        "20": 0.353532,
+        "100": 0.461843
+      },
+      "recall_at_chunk_depth": {
+        "1": 0.079094,
+        "5": 0.2344,
+        "10": 0.298512,
+        "20": 0.351726,
+        "100": 0.461843
+      },
+      "hit_rate_at": {
+        "1": 0.114551,
+        "5": 0.314241,
+        "10": 0.388545,
+        "20": 0.441176,
+        "100": 0.56192
+      },
+      "mrr_at_10": 0.197177
+    },
+    "adaptive": {
+      "recall_at": {
+        "1": 0.07672,
+        "5": 0.231639,
+        "10": 0.295623,
+        "20": 0.352279,
+        "100": 0.461843
+      },
+      "recall_at_chunk_depth": {
+        "1": 0.07672,
+        "5": 0.231639,
+        "10": 0.295623,
+        "20": 0.350473,
+        "100": 0.461843
+      },
+      "hit_rate_at": {
+        "1": 0.109907,
+        "5": 0.309598,
+        "10": 0.380805,
+        "20": 0.436533,
+        "100": 0.56192
+      },
+      "mrr_at_10": 0.192896
+    },
+    "adaptive_pb": {
+      "recall_at": {
+        "1": 0.08188,
+        "5": 0.233187,
+        "10": 0.300267,
+        "20": 0.348237,
+        "100": 0.461843
+      },
+      "recall_at_chunk_depth": {
+        "1": 0.08188,
+        "5": 0.233187,
+        "10": 0.300267,
+        "20": 0.346431,
+        "100": 0.461843
+      },
+      "hit_rate_at": {
+        "1": 0.116099,
+        "5": 0.311146,
+        "10": 0.385449,
+        "20": 0.430341,
+        "100": 0.56192
+      },
+      "mrr_at_10": 0.196345
+    }
+  }
+}
