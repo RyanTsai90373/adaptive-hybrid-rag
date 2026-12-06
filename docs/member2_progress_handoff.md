@@ -1,5 +1,7 @@
 # Member 2 progress handoff — December 5, 2026
 
+**Latest update:** The corrected full-data wrapper completed on both held-out splits, and three trials of measured in-process retrieval plus fusion are documented in [online timing](member2_online_timing.md), with raw timing records and validation manifests under `results/member2-online-timing-v1/`.
+
 **Later update:** Full held-out stage timings were measured in three sequential trials on the same Mac. Commands, settings, caveats, and the timing table are in [the pipeline benchmark](member2_pipeline_benchmark.md); compact per-query timing data and source-run manifests are in `results/member2-heldout-timing-v1/`. Ranking files and indexes remain Git-ignored and must be transferred separately. The existing handoff ZIP predates these timings. Experimental reranking and preliminary retrieval evaluation were added after the original handoff; see [the expanded local work log](expanded_local_work_log.md). The earlier references below to evaluation not yet being done describe the original handoff snapshot, not the later experimental results.
 
 **From:** Wei-Po Lin (Member 2)

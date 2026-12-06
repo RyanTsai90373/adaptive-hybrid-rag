@@ -1,0 +1,32 @@
+{
+  "qasper-dev-bm25": {
+    "rows": 100500,
+    "identity_mismatches": 0,
+    "score_mismatches": 0
+  },
+  "qasper-dev-dense-bge-m3": {
+    "rows": 100500,
+    "identity_mismatches": 0,
+    "score_mismatches": 0
+  },
+  "qasper-dev-rrf": {
+    "rows": 100500,
+    "identity_mismatches": 0,
+    "score_mismatches": 0
+  },
+  "scifact-test-bm25": {
+    "rows": 30000,
+    "identity_mismatches": 0,
+    "score_mismatches": 0
+  },
+  "scifact-test-dense-bge-m3": {
+    "rows": 30000,
+    "identity_mismatches": 0,
+    "score_mismatches": 0
+  },
+  "scifact-test-rrf": {
+    "rows": 30000,
+    "identity_mismatches": 0,
+    "score_mismatches": 0
+  }
+}

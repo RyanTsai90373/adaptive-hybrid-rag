@@ -1,0 +1,23 @@
+{
+  "runs/member2-heldout-wrapper-validated-v2/scifact-test/trial-1/bm25.jsonl": {
+    "queries": 300,
+    "mean_ms": 5.21683,
+    "p50_ms": 5.11,
+    "p95_ms": 9.154,
+    "estimator": "nearest-rank"
+  },
+  "runs/member2-heldout-wrapper-validated-v2/scifact-test/trial-1/dense-bge-m3.jsonl": {
+    "queries": 300,
+    "mean_ms": 43.97092666666667,
+    "p50_ms": 41.795,
+    "p95_ms": 51.592,
+    "estimator": "nearest-rank"
+  },
+  "runs/member2-heldout-wrapper-validated-v2/scifact-test/trial-1/rrf.jsonl": {
+    "queries": 300,
+    "mean_ms": 0.06786191777791828,
+    "p50_ms": 0.06641598884016275,
+    "p95_ms": 0.08083297871053219,
+    "estimator": "nearest-rank"
+  }
+}

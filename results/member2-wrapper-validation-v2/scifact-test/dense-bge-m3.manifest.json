@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "retriever": "dense",
+  "model": "BAAI/bge-m3",
+  "device": "mps:0",
+  "split": "test",
+  "top_k": 100,
+  "counts": {
+    "queries": 300
+  },
+  "latency_ms": {
+    "mean": 43.971,
+    "p50": 41.831,
+    "p95": 52.473
+  },
+  "input_sha256": {
+    "queries.jsonl": "4b2292346898f7280409175c4b01b79381173785996ae4699589bc01f04b8de9",
+    "dense_index_manifest.json": "b35f830c70a2fb630bc23fc29bcc45d2172881f8b32de2a3e8e5d7352a7ffe3f"
+  },
+  "output_sha256": {
+    "dense-bge-m3.jsonl": "d5111f7c76d6900d88140504c42a89b19b075210e12b4cf23554e4f79df2128c"
+  }
+}

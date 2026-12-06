@@ -1,0 +1,23 @@
+{
+  "runs/member2-heldout-wrapper-validated-v2/qasper-dev/trial-1/bm25.jsonl": {
+    "queries": 1005,
+    "mean_ms": 5.401764179104478,
+    "p50_ms": 5.162,
+    "p95_ms": 9.777,
+    "estimator": "nearest-rank"
+  },
+  "runs/member2-heldout-wrapper-validated-v2/qasper-dev/trial-1/dense-bge-m3.jsonl": {
+    "queries": 1005,
+    "mean_ms": 42.43681393034826,
+    "p50_ms": 39.843,
+    "p95_ms": 52.651,
+    "estimator": "nearest-rank"
+  },
+  "runs/member2-heldout-wrapper-validated-v2/qasper-dev/trial-1/rrf.jsonl": {
+    "queries": 1005,
+    "mean_ms": 0.06665480410012958,
+    "p50_ms": 0.06391596980392933,
+    "p95_ms": 0.07666699821129441,
+    "estimator": "nearest-rank"
+  }
+}

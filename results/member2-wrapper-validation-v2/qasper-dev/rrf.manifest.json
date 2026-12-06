@@ -1,0 +1,18 @@
+{
+  "retriever": "rrf",
+  "corpus_sha256": "56defa21bc41d929a10033cce2a42df60dc2842bcd67ddf018fd327808a126e6",
+  "input_sha256": {
+    "queries.jsonl": "8af2d4bac31a8ea50d0208971b67c684263ff2cb14a747cc45718dd8c994ef5d",
+    "bm25_run": "63daf937fb7d591043fb4150d38860d93c360a3a46ade70bfa6a2bb71a84c350",
+    "dense_run": "8c7737e38ed822af6981dd6115f4b6884cc6c79f34ae69db7318d2e1af53f428"
+  },
+  "output_sha256": {
+    "rrf.jsonl": "563b8edc23167011b8118269f1bac8e3a1dd9d9b851c4e6e8e989e0cadad21d0"
+  },
+  "k": 60,
+  "input_depth": 100,
+  "output_depth": 100,
+  "padding_policy": "exclude marked BM25 padding",
+  "latency_scope": "offline fusion only; excludes retrieval and file loading",
+  "mean_fusion_ms": 0.06665480410012958
+}

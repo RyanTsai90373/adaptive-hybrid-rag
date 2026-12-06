@@ -1,0 +1,45 @@
+{
+  "scope": "warm in-process BM25 + dense query encoding and FAISS + RRF; excludes initialization, writing, generation, and network",
+  "dataset": "scifact",
+  "split": "test",
+  "trials": 3,
+  "query_model": "BAAI/bge-m3",
+  "query_model_revision": "5617a9f61b028005a4858fdac845db406aefb181",
+  "index_model_revision": "not recorded at index creation",
+  "device": "mps:0",
+  "dtype": "float16",
+  "batch_size": 1,
+  "input_depth": 100,
+  "output_depth": 100,
+  "rrf_k": 60,
+  "corpus_sha256": "e7931871d177221cce5b5f4ef1bc30cd0e4dcafd4204d594edf27ff62e223505",
+  "queries_sha256": "4b2292346898f7280409175c4b01b79381173785996ae4699589bc01f04b8de9",
+  "bm25_index_manifest_sha256": "2819205ba3de24031a394d75b9b4b38e3e56662482102c6e56658910228fafda",
+  "dense_index_manifest_sha256": "b35f830c70a2fb630bc23fc29bcc45d2172881f8b32de2a3e8e5d7352a7ffe3f",
+  "reference_rrf_sha256": "5fd2b8783e73c4b39164ed946ce413916f94c352db4a2b535f9cdff96ce0a632",
+  "output_sha256": "f3903879e4b3e61b23a13868cd76306725f2bc975a08f8bcde1c264962da60f0",
+  "rank_validation": "every query and trial matched reference chunk IDs, ranks, and RRF scores",
+  "trial_summaries": [
+    {
+      "queries": 300,
+      "mean_ms": 50.78763071,
+      "p50_ms": 49.075917,
+      "p95_ms": 60.90225
+    },
+    {
+      "queries": 300,
+      "mean_ms": 53.624372783333335,
+      "p50_ms": 50.582959,
+      "p95_ms": 74.133584
+    },
+    {
+      "queries": 300,
+      "mean_ms": 53.50474086,
+      "p50_ms": 49.874792,
+      "p95_ms": 70.406542
+    }
+  ],
+  "median_trial_mean_ms": 53.50474086,
+  "median_trial_p50_ms": 49.874792,
+  "median_trial_p95_ms": 70.406542
+}

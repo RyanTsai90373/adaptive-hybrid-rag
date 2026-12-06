@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "retriever": "bm25",
+  "tokenizer": "regex-lower",
+  "k1": 1.5,
+  "b": 0.75,
+  "split": "test",
+  "top_k": 100,
+  "counts": {
+    "queries": 300
+  },
+  "latency_ms": {
+    "mean": 5.217,
+    "p50": 5.115,
+    "p95": 9.154
+  },
+  "input_sha256": {
+    "queries.jsonl": "4b2292346898f7280409175c4b01b79381173785996ae4699589bc01f04b8de9",
+    "bm25_index_manifest.json": "2819205ba3de24031a394d75b9b4b38e3e56662482102c6e56658910228fafda"
+  },
+  "output_sha256": {
+    "bm25.jsonl": "faeece4e26dc90d1b1f3a4baa93d98c2920b760390f70d7fcdd2ddd0a19a6106"
+  }
+}

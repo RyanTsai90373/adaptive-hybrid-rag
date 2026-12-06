@@ -1,0 +1,7 @@
+observed_utc=2026-12-06T01:11:04Z
+20:11  up 12 days,  5:15, 1 user, load averages: 3.65 4.94 10.10
+hw.memsize: 8589934592
+vm.swapusage: total = 14336.00M  used = 12906.44M  free = 1429.56M  (encrypted)
+Pageouts: 2707648
+
+System-wide memory free percentage: 22%

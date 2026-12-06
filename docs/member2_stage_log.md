@@ -1,5 +1,11 @@
 # Member 2 工作紀錄
 
+## 2026-12-05: wrapper validation and retrieval-through-fusion timing
+
+- The unmodified corrected wrapper completed one full run per held-out split with exit status 0. Both RRF verifications passed, and both outputs matched prior rankings and saved scores. Evidence: `results/member2-wrapper-validation-v2/`; complete raw runs are Git-ignored.
+- Per-query in-process BM25 + dense + RRF timing was measured for every query across three trials per split. All 3,915 rankings matched previous RRF references. Data and manifests are under `results/member2-online-timing-v1/`; checksums, coverage, per-stage sums and summaries were independently verified by `scripts/verify_online_timing.py`.
+- See `docs/member2_online_timing.md` for exact commands, warm-up and latency boundaries. Other applications were active and swap usage was high: results are not controlled-load or full QA/service latency.
+
 ## 2026-12-05: repeated held-out stage timing
 
 - Repeated the complete BM25, dense, and offline RRF runs three times on SciFact test and QASPER dev; independently rechecked all six RRF runs. Saved stage timings and run checksums in `results/member2-heldout-timing-v1/`; complete rankings and logs remain in the Git-ignored `runs/member2-heldout-timing-v1/`.
