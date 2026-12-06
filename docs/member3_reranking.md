@@ -12,8 +12,9 @@ Queries are encoded one at a time after a warm-up. The final runs use float16 on
 Apple MPS (Member 2 built the held-out indexes; settings in
 `docs/member2_final_settings.json`).
 
-Validation added for the final submission (audit items A1/A3/A6 in
-`docs/final_submission_plan.md`):
+Validation added for the final submission is summarized below. The audit IDs
+identify result validity (A1), input validity (A3), timing (A4), and model/index
+compatibility (A6):
 
 | Audit item | Fix | Regression test |
 |---|---|---|

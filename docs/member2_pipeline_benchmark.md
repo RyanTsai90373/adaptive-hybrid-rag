@@ -11,7 +11,7 @@ This describes BM25, dense retrieval, and offline RRF on QASPER dev and SciFact 
 | QASPER | dev | 1,005 | `data/processed/qasper/dev/` | `data/indexes/qasper-dev-bm25/`, `data/indexes/qasper-dev-bge-m3-fp16-mps/` |
 | SciFact | test | 300 | `data/processed/scifact/test/` | `data/indexes/scifact-test-bm25/`, `data/indexes/scifact-test-bge-m3-fp16-mps/` |
 
-Each index and run manifest records the checksums of its inputs and outputs. SciFact test reuses a train index only after matching the corpus hash; provenance is recorded in its index manifest. As recorded in `member2_stage_log.md`, 58 QASPER and 2 SciFact question texts occur in both train and held-out despite distinct query IDs; this limits interpretation of held-out independence.
+Each index and run manifest records the checksums of its inputs and outputs. SciFact test reuses a train index only after matching the corpus hash; provenance is recorded in its index manifest. Across the upstream splits, 58 QASPER and 2 SciFact question texts occur in both train and held-out despite distinct query IDs; this limits interpretation of held-out independence. The final report and README retain this limitation.
 
 BM25 uses `k1=1.5`, `b=0.75`, lowercase Unicode-word tokenization, top 100, and explicit zero-score padding. Dense uses normalized `BAAI/bge-m3` embeddings, float16 on MPS, FAISS IndexFlatIP, query batch size 1 and top 100. RRF uses `k=60`, up to 100 results per input, output depth 100, excludes BM25 padding, rejects within-run duplicates and orders ties by chunk ID. The first 50 fused chunks are the reranking handoff pool. Index manifests do not pin the model revision used at build time; do not claim exact model-weight reproducibility based only on the model name.
 

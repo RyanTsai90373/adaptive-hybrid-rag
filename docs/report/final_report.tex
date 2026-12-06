@@ -1,5 +1,5 @@
 % Complete report assembled from implementation and saved experimental evidence.
-% Uses the acmart sigconf/nonacm format of docs/milestone.tex. The course's
+% Uses the project's milestone acmart sigconf/nonacm format. The course's
 % read-only Overleaf template currently returns an error; exact template parity
 % must be confirmed if the instructor's original source becomes available.
 \documentclass[sigconf,nonacm]{acmart}
@@ -433,40 +433,15 @@ Qwen3 Technical Report. \url{https://arxiv.org/abs/2505.09388}
 \end{thebibliography}
 
 \section*{AI Usage Statement}
-\textbf{Tools and purposes.} We used two AI coding assistants. Claude Code
-(Anthropic) was used substantially to write and revise the reranking, gate
-selection, analysis and QA-summary scripts and their tests, and to draft
-\texttt{docs/member3\_reranking.md}. OpenAI Codex was used to recover the
-milestone evaluator and its manifests, to write the final verification script
-\path{scripts/verify_final_evaluation.py}, and to assemble this report.
-Earlier in the project, AI coding assistance was used substantially for the
-BM25 validation logic, the RRF implementation, and their tests and
-documentation. Both tools also provided writing assistance for this report and
-the README.
-
-\textbf{Parts with substantial assistance.} Substantial AI assistance covers
-the BM25 validation logic, RRF fusion, the candidate pool and adaptive gate,
-train-only threshold selection, the retrieval and QA scorers, the timing
-harness, the final verification script, and most unit tests. The benchmark and
-split choices, the eligibility and evidence-matching rules, the gate's
-confidence signals, the 90\% retention selection rule, every experiment
-execution, and the interpretation in Sections~4 and~5 are the team's own.
-
-\textbf{Review and verification.} Each member reviewed the AI-assisted code in
-the component they own, ran its tests, and checked its reported numbers against
-the saved result files. Final verification was performed across members rather
-than only by each author:
-\path{results/member4-evaluation-v1/audit.json} re-scores all ten held-out
-retrieval results and all five QA answer files from the committed rankings and
-answers, verifies the SHA-256 of every input, and reconciles the milestone BM25
-train metrics against both the current and the recovered original evaluator.
-\path{scripts/verify_rerank_runs.py} confirms with zero mismatches that forcing
-the gate on reproduces always-rerank, forcing it off reproduces RRF, and the
-live adaptive run matches the cached simulation. A freeze file binds the QA
-workload, model digest, prompt and ranking hashes before generation. Regression
-fixtures cover paragraph folding, FAISS sentinels, padding handling and QA
-failure accounting; 58 tests pass, with two dense modules requiring FAISS and
-Sentence Transformers. Pretrained models, libraries and published algorithms
-are cited above. These checks substantiate the reported artifacts; they do not
-establish that every generated answer is correct.
+We collaborated with Claude Code (Anthropic) and OpenAI Codex on coding,
+debugging, testing, documentation, and report preparation. AI-assisted
+development included implementation and revision of BM25 validation, RRF
+fusion, reranking and adaptive-policy scripts, retrieval and QA scoring,
+timing and verification utilities, and regression tests; the README identifies
+the corresponding files. Outputs were checked through regression tests,
+checksum and workload validation, rerank-all/skip-all comparisons, and
+re-scoring ten held-out retrieval results and five QA outputs against saved
+annotations. Reported measurements are derived from recorded experiments and
+saved artifacts. Pretrained models, libraries, and published algorithms are
+cited separately.
 \end{document}

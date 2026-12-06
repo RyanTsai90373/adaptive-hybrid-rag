@@ -36,8 +36,8 @@ python3 scripts/verify_final_evaluation.py \
 The command reads matching prepared data and baseline runs from the included
 `handoff/member2-retrieval-v1.zip`, and decompresses reranking and QA artifacts
 only into a temporary directory. Original source artifacts remain unchanged.
-The old milestone evaluator, its three tests, six index/run/evaluation
-manifests and `docs/milestone.tex` were recovered unchanged from
+The old milestone evaluator, its three tests and six index/run/evaluation
+manifests were recovered unchanged from
 `origin/BM25` at `e09394476d7ce3093abedf72c8c4c9ca7be63ef0`.
 The historical float32 dense run itself is absent from that archive, so recovery
 of its summary is not a new independent dense inference/re-scoring result.
@@ -49,6 +49,15 @@ directory, labeled as recomputed rather than recovered original output.
 The current final scorer is `evaluate_retrieval.py`; `eval_retrieval.py` is the
 separate historical QASPER evaluator. Its automatic nonpositive BM25 filtering
 is historical behavior, not the current general padding rule.
+
+The archive also contains historical documentation. Treat the current README,
+report and component references under `docs/` as authoritative; the embedded
+notes describe the archive's creation, not the final evaluation status. Keep
+the archive unchanged so its recorded checksums and evaluation inputs remain
+valid. For model-based reproduction, copy its `data/processed/`, index manifests
+under `data/indexes/`, and `runs/` into the matching repository directories;
+build complete indexes using the commands below. The offline audit reads the
+archive directly and needs no manual extraction.
 
 After building/reviewing the report, `python3 scripts/package_submission.py`
 creates a local `submission/` directory with the PDF, a code/evidence ZIP and a
@@ -73,8 +82,8 @@ anything. `submission/` is Git-ignored to prevent archiving archives recursively
 | QA metrics (§3.2, §4.4; Table 4) | `evaluate_qa.py::references` / `token_f1`; `summarize_member3_qa.py`: our normalization, reference/failure handling and paired analysis | `qa.csv`, `results/member3-qa-v1/qa-summary.json`, `qa-per-query.jsonl.gz` |
 | Timing (§3.3, §4.2; Table 3) | `benchmark_end_to_end.py`, `summarize_local_timing.py`: our per-query stage totals, nearest-rank summaries and trial aggregation | `latency.csv`, `results/member3-rerank-v1/end-to-end-{scifact-test,qasper-dev}.json` |
 | Error analysis and uncertainty (§4.1, §4.3–4.4) | `rerank_analysis.py`, `bootstrap_rerank.py`, `bootstrap_baselines.py`, `summarize_member3_qa.py`: our pool coverage, useful/harmful reranks and paired bootstraps. `bootstrap_rerank.py` compares reranking against fusion; `bootstrap_baselines.py` compares fusion against the two required baselines, recomputing their per-query metrics from the handed-off runs | `heldout-summary.json`, `heldout-bootstrap.json`, `results/member4-evaluation-v1/baseline-bootstrap.json`, `qa-summary.json`, cited examples |
-| Architecture (Figure 1) | `draw_final_architecture.py`: final diagram derived from the implementation; original diagram retained | `docs/report/figures/architecture-final.pdf`, `docs/architecture.pdf` |
-| Historical milestone | `eval_retrieval.py`, `tests/test_eval_retrieval.py`: recovered original evaluator/tests, not a replacement for the final scorer | `data/manifests/qasper-train-eval-baselines*.json`, `docs/milestone.tex` |
+| Architecture (Figure 1) | `draw_final_architecture.py`: final diagram derived from the implementation | `docs/report/figures/architecture-final.pdf` |
+| Historical milestone metrics | `eval_retrieval.py`, `tests/test_eval_retrieval.py`: recovered original evaluator/tests, not a replacement for the final scorer | `data/manifests/qasper-train-eval-baselines*.json`, `results/member4-evaluation-v1/audit.json` → `milestone` |
 
 Implementation filenames in this table are under `scripts/` unless otherwise
 qualified. Unqualified reranking result files are under
@@ -135,9 +144,11 @@ Reused rather than written: BGE-M3, the MS MARCO MiniLM cross-encoder, Qwen3
 via Ollama, Sentence Transformers, FAISS, and the published BM25 and RRF
 algorithms, all cited in the report.
 
-No experimental result in this repository was produced or edited by an AI tool.
-All reported metrics come from the saved runs and are recomputed by
-`scripts/verify_final_evaluation.py`.
+Reported metrics are computed from saved runs and annotations. Retrieval and QA
+scores are checked by `scripts/verify_final_evaluation.py`; timing summaries
+and bootstrap intervals retain their corresponding experiment and analysis
+artifacts. AI assistance with implementation, verification and writing is
+documented above.
 
 ## Getting started
 
@@ -292,11 +303,13 @@ For low-memory local indexing use `--device cpu --batch-size 1` and set
 The builder tokenizes one chunk and adds one embedding batch at a time; FAISS
 still keeps the complete index in memory. Both train corpora were indexed and
 retrieved locally on an 8 GB M1 using MPS, batch size 1, and `--model-dtype
-float16`. Their RRF runs were independently checked; this does not verify
-retrieval quality. Float16 may change rankings and must be labeled separately
-from float32. See `docs/member2_stage_log.md` for held-out status and remaining
-decisions. The environment must have compatible PyTorch, FAISS and Sentence
-Transformers versions.
+float16`. Their RRF runs were independently checked for ranking integrity.
+Held-out retrieval quality is separately scored in
+`results/member4-evaluation-v1/retrieval.csv`. Float16 may change rankings and
+must be labeled separately from float32. Recorded settings are in
+`docs/member2_final_settings.json`; dense validation is documented in
+[the reranking reference](docs/member3_reranking.md). The environment must have
+compatible PyTorch, FAISS and Sentence Transformers versions.
 
 Embed a prepared split with `BAAI/bge-m3` and build an exact FAISS index, then
 retrieve the top 100 chunks for every question:
@@ -338,22 +351,29 @@ dtype, device and library versions. Tests: `tests/test_dense_retrieve.py`.
 
 ## Hybrid RRF retrieval
 
-Report and handoff pointers: [Member 2 evidence](docs/member2_report_evidence.md),
-[handoff](docs/member2_handoff.md), [architecture PDF](docs/architecture.pdf)
-and [diagram source](scripts/draw_architecture.py). See [local timing](docs/member2_local_timing.md)
-and [repeated held-out pipeline commands and timing](docs/member2_pipeline_benchmark.md)
-and [retrieval-through-fusion timing](docs/member2_online_timing.md)
-and the [stage log](docs/member2_stage_log.md) for current evidence and pending work. Local development BM25 run
-manifests live under `runs/qasper-train/` and `runs/scifact-train/`; runs are
-Git-ignored and must be transferred separately or regenerated.
+The [final report](docs/report/final_report.pdf),
+[architecture PDF](docs/report/figures/architecture-final.pdf), and
+[diagram source](scripts/draw_final_architecture.py) describe the implemented
+pipeline. The report-to-code index above links the final results to their
+implementations. Separate M1 measurements and reproduction commands are in
+[development timing](docs/member2_local_timing.md),
+[repeated held-out pipeline timing](docs/member2_pipeline_benchmark.md), and
+[retrieval-through-fusion timing](docs/member2_online_timing.md).
+The baseline data, rankings and manifests are preserved in
+`handoff/member2-retrieval-v1.zip`. Extracted runs under `runs/` are Git-ignored.
 
 Held-out retrieval runs for QASPER dev and SciFact test are under
 `runs/qasper-dev-provisional/` and `runs/scifact-test-provisional/`. Both were
 generated locally using the preselected development settings and verified for
-run integrity, not retrieval quality. See `scripts/local_heldout_provisional.sh`
-and `docs/member2_stage_log.md`. Member 2 confirmed the chosen settings after
-the runs were produced; this is not a prospective team-wide freeze. See
-`docs/member2_final_settings.json`. Do not tune repeatedly on held-out results.
+run integrity. The final quality evaluation and independent re-scoring are in
+`results/member3-rerank-v1/heldout-summary.json` and
+`results/member4-evaluation-v1/audit.json`. Original retrieval commands are in
+`scripts/local_heldout_provisional.sh`. Member 2 confirmed the chosen settings
+after the runs were produced; this is not a prospective team-wide freeze. See
+`docs/member2_final_settings.json`. QASPER has 58 identical question texts across
+train/dev, and SciFact has 2 across train/test, despite distinct query IDs.
+Keep this split limitation visible when interpreting held-out results, and do
+not tune repeatedly on them.
 
 Run BM25 and dense retrieval on the same prepared split, then fuse their runs:
 
