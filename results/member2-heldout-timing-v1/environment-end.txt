@@ -1,0 +1,2 @@
+rechecked_utc=2026-12-06T00:55:08Z
+vm.swapusage: total = 11264.00M  used = 10412.62M  free = 851.38M  (encrypted)

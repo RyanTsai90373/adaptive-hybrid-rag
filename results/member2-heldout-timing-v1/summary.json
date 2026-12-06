@@ -1,0 +1,255 @@
+{
+  "estimator": "per-trial nearest-rank percentiles; median across trials",
+  "datasets": {
+    "scifact-test": {
+      "bm25": {
+        "queries": 300,
+        "trials": [
+          {
+            "queries": 300,
+            "mean_ms": 5.322953333333333,
+            "p50_ms": 5.137,
+            "p95_ms": 9.494,
+            "estimator": "nearest-rank"
+          },
+          {
+            "queries": 300,
+            "mean_ms": 5.3267066666666665,
+            "p50_ms": 5.084,
+            "p95_ms": 9.222,
+            "estimator": "nearest-rank"
+          },
+          {
+            "queries": 300,
+            "mean_ms": 5.2640866666666675,
+            "p50_ms": 5.105,
+            "p95_ms": 9.448,
+            "estimator": "nearest-rank"
+          }
+        ],
+        "median_of_trial_mean_ms": 5.322953333333333,
+        "median_of_trial_p50_ms": 5.105,
+        "median_of_trial_p95_ms": 9.448,
+        "comparisons_to_trial_1": [
+          {
+            "rows": 30000,
+            "identity_mismatches": 0,
+            "score_mismatches": 0
+          },
+          {
+            "rows": 30000,
+            "identity_mismatches": 0,
+            "score_mismatches": 0
+          }
+        ]
+      },
+      "dense-bge-m3": {
+        "queries": 300,
+        "trials": [
+          {
+            "queries": 300,
+            "mean_ms": 53.21993,
+            "p50_ms": 43.28,
+            "p95_ms": 98.674,
+            "estimator": "nearest-rank"
+          },
+          {
+            "queries": 300,
+            "mean_ms": 45.23288,
+            "p50_ms": 41.704,
+            "p95_ms": 63.834,
+            "estimator": "nearest-rank"
+          },
+          {
+            "queries": 300,
+            "mean_ms": 44.02958666666667,
+            "p50_ms": 40.742,
+            "p95_ms": 55.098,
+            "estimator": "nearest-rank"
+          }
+        ],
+        "median_of_trial_mean_ms": 45.23288,
+        "median_of_trial_p50_ms": 41.704,
+        "median_of_trial_p95_ms": 63.834,
+        "comparisons_to_trial_1": [
+          {
+            "rows": 30000,
+            "identity_mismatches": 0,
+            "score_mismatches": 0
+          },
+          {
+            "rows": 30000,
+            "identity_mismatches": 0,
+            "score_mismatches": 0
+          }
+        ]
+      },
+      "rrf": {
+        "queries": 300,
+        "trials": [
+          {
+            "queries": 300,
+            "mean_ms": 0.06585931832281251,
+            "p50_ms": 0.06541697075590491,
+            "p95_ms": 0.07133296458050609,
+            "estimator": "nearest-rank"
+          },
+          {
+            "queries": 300,
+            "mean_ms": 0.06852453593940784,
+            "p50_ms": 0.0652089947834611,
+            "p95_ms": 0.08391699520871043,
+            "estimator": "nearest-rank"
+          },
+          {
+            "queries": 300,
+            "mean_ms": 0.0632614236868297,
+            "p50_ms": 0.06262498209252954,
+            "p95_ms": 0.07049995474517345,
+            "estimator": "nearest-rank"
+          }
+        ],
+        "median_of_trial_mean_ms": 0.06585931832281251,
+        "median_of_trial_p50_ms": 0.0652089947834611,
+        "median_of_trial_p95_ms": 0.07133296458050609,
+        "comparisons_to_trial_1": [
+          {
+            "rows": 30000,
+            "identity_mismatches": 0,
+            "score_mismatches": 0
+          },
+          {
+            "rows": 30000,
+            "identity_mismatches": 0,
+            "score_mismatches": 0
+          }
+        ]
+      }
+    },
+    "qasper-dev": {
+      "bm25": {
+        "queries": 1005,
+        "trials": [
+          {
+            "queries": 1005,
+            "mean_ms": 5.463301492537314,
+            "p50_ms": 5.307,
+            "p95_ms": 9.959,
+            "estimator": "nearest-rank"
+          },
+          {
+            "queries": 1005,
+            "mean_ms": 5.390216915422886,
+            "p50_ms": 5.247,
+            "p95_ms": 9.801,
+            "estimator": "nearest-rank"
+          },
+          {
+            "queries": 1005,
+            "mean_ms": 5.400058706467662,
+            "p50_ms": 5.253,
+            "p95_ms": 9.762,
+            "estimator": "nearest-rank"
+          }
+        ],
+        "median_of_trial_mean_ms": 5.400058706467662,
+        "median_of_trial_p50_ms": 5.253,
+        "median_of_trial_p95_ms": 9.801,
+        "comparisons_to_trial_1": [
+          {
+            "rows": 100500,
+            "identity_mismatches": 0,
+            "score_mismatches": 0
+          },
+          {
+            "rows": 100500,
+            "identity_mismatches": 0,
+            "score_mismatches": 0
+          }
+        ]
+      },
+      "dense-bge-m3": {
+        "queries": 1005,
+        "trials": [
+          {
+            "queries": 1005,
+            "mean_ms": 39.07827462686567,
+            "p50_ms": 38.289,
+            "p95_ms": 46.027,
+            "estimator": "nearest-rank"
+          },
+          {
+            "queries": 1005,
+            "mean_ms": 42.092032835820895,
+            "p50_ms": 39.352,
+            "p95_ms": 58.532,
+            "estimator": "nearest-rank"
+          },
+          {
+            "queries": 1005,
+            "mean_ms": 41.1504855721393,
+            "p50_ms": 39.415,
+            "p95_ms": 51.01,
+            "estimator": "nearest-rank"
+          }
+        ],
+        "median_of_trial_mean_ms": 41.1504855721393,
+        "median_of_trial_p50_ms": 39.352,
+        "median_of_trial_p95_ms": 51.01,
+        "comparisons_to_trial_1": [
+          {
+            "rows": 100500,
+            "identity_mismatches": 0,
+            "score_mismatches": 0
+          },
+          {
+            "rows": 100500,
+            "identity_mismatches": 0,
+            "score_mismatches": 0
+          }
+        ]
+      },
+      "rrf": {
+        "queries": 1005,
+        "trials": [
+          {
+            "queries": 1005,
+            "mean_ms": 0.06393819198299626,
+            "p50_ms": 0.06320903776213527,
+            "p95_ms": 0.07191597251221538,
+            "estimator": "nearest-rank"
+          },
+          {
+            "queries": 1005,
+            "mean_ms": 0.063585373399251,
+            "p50_ms": 0.06308301817625761,
+            "p95_ms": 0.07000000914558768,
+            "estimator": "nearest-rank"
+          },
+          {
+            "queries": 1005,
+            "mean_ms": 0.06834332088694273,
+            "p50_ms": 0.06566703086718917,
+            "p95_ms": 0.08016603533178568,
+            "estimator": "nearest-rank"
+          }
+        ],
+        "median_of_trial_mean_ms": 0.06393819198299626,
+        "median_of_trial_p50_ms": 0.06320903776213527,
+        "median_of_trial_p95_ms": 0.07191597251221538,
+        "comparisons_to_trial_1": [
+          {
+            "rows": 100500,
+            "identity_mismatches": 0,
+            "score_mismatches": 0
+          },
+          {
+            "rows": 100500,
+            "identity_mismatches": 0,
+            "score_mismatches": 0
+          }
+        ]
+      }
+    }
+  }
+}

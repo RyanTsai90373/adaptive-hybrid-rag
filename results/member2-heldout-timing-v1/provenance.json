@@ -1,0 +1,523 @@
+{
+  "schema_version": 1,
+  "records": 11745,
+  "run_provenance": [
+    {
+      "dataset_split": "scifact-test",
+      "trial": "trial-1",
+      "system": "bm25",
+      "queries": 300,
+      "run_sha256": "192b7d6056abc460caee5727085ce7ad1e580fa24e0f470a7cd5392a7ab61870",
+      "run_manifest": {
+        "schema_version": 1,
+        "retriever": "bm25",
+        "tokenizer": "regex-lower",
+        "k1": 1.5,
+        "b": 0.75,
+        "split": "test",
+        "top_k": 100,
+        "counts": {
+          "queries": 300
+        },
+        "latency_ms": {
+          "mean": 5.323,
+          "p50": 5.15,
+          "p95": 9.494
+        },
+        "input_sha256": {
+          "queries.jsonl": "4b2292346898f7280409175c4b01b79381173785996ae4699589bc01f04b8de9",
+          "bm25_index_manifest.json": "2819205ba3de24031a394d75b9b4b38e3e56662482102c6e56658910228fafda"
+        },
+        "output_sha256": {
+          "bm25.jsonl": "192b7d6056abc460caee5727085ce7ad1e580fa24e0f470a7cd5392a7ab61870"
+        }
+      }
+    },
+    {
+      "dataset_split": "scifact-test",
+      "trial": "trial-1",
+      "system": "dense-bge-m3",
+      "queries": 300,
+      "run_sha256": "800669945a4d731ced1805430e6ed8a9fa0ed53d56b9ee60c05af388729f0827",
+      "run_manifest": {
+        "schema_version": 1,
+        "retriever": "dense",
+        "model": "BAAI/bge-m3",
+        "device": "mps:0",
+        "split": "test",
+        "top_k": 100,
+        "counts": {
+          "queries": 300
+        },
+        "latency_ms": {
+          "mean": 53.22,
+          "p50": 43.4,
+          "p95": 98.775
+        },
+        "input_sha256": {
+          "queries.jsonl": "4b2292346898f7280409175c4b01b79381173785996ae4699589bc01f04b8de9",
+          "dense_index_manifest.json": "b35f830c70a2fb630bc23fc29bcc45d2172881f8b32de2a3e8e5d7352a7ffe3f"
+        },
+        "output_sha256": {
+          "dense-bge-m3.jsonl": "800669945a4d731ced1805430e6ed8a9fa0ed53d56b9ee60c05af388729f0827"
+        }
+      }
+    },
+    {
+      "dataset_split": "scifact-test",
+      "trial": "trial-1",
+      "system": "rrf",
+      "queries": 300,
+      "run_sha256": "e61b72d3837819d828957b853653e550ea10cbd7a71129b9ac42ea2a72a91de3",
+      "run_manifest": {
+        "retriever": "rrf",
+        "corpus_sha256": "e7931871d177221cce5b5f4ef1bc30cd0e4dcafd4204d594edf27ff62e223505",
+        "input_sha256": {
+          "queries.jsonl": "4b2292346898f7280409175c4b01b79381173785996ae4699589bc01f04b8de9",
+          "bm25_run": "192b7d6056abc460caee5727085ce7ad1e580fa24e0f470a7cd5392a7ab61870",
+          "dense_run": "800669945a4d731ced1805430e6ed8a9fa0ed53d56b9ee60c05af388729f0827"
+        },
+        "output_sha256": {
+          "rrf.jsonl": "e61b72d3837819d828957b853653e550ea10cbd7a71129b9ac42ea2a72a91de3"
+        },
+        "k": 60,
+        "input_depth": 100,
+        "output_depth": 100,
+        "padding_policy": "exclude marked BM25 padding",
+        "latency_scope": "offline fusion only; excludes retrieval and file loading",
+        "mean_fusion_ms": 0.06585931832281251
+      }
+    },
+    {
+      "dataset_split": "scifact-test",
+      "trial": "trial-2",
+      "system": "bm25",
+      "queries": 300,
+      "run_sha256": "20eba3b10e73eb66141233aec2956963b3062c5f354c7630f2562d4d6f14f40f",
+      "run_manifest": {
+        "schema_version": 1,
+        "retriever": "bm25",
+        "tokenizer": "regex-lower",
+        "k1": 1.5,
+        "b": 0.75,
+        "split": "test",
+        "top_k": 100,
+        "counts": {
+          "queries": 300
+        },
+        "latency_ms": {
+          "mean": 5.327,
+          "p50": 5.085,
+          "p95": 9.222
+        },
+        "input_sha256": {
+          "queries.jsonl": "4b2292346898f7280409175c4b01b79381173785996ae4699589bc01f04b8de9",
+          "bm25_index_manifest.json": "2819205ba3de24031a394d75b9b4b38e3e56662482102c6e56658910228fafda"
+        },
+        "output_sha256": {
+          "bm25.jsonl": "20eba3b10e73eb66141233aec2956963b3062c5f354c7630f2562d4d6f14f40f"
+        }
+      }
+    },
+    {
+      "dataset_split": "scifact-test",
+      "trial": "trial-2",
+      "system": "dense-bge-m3",
+      "queries": 300,
+      "run_sha256": "031b210d16977b841de3399e42d33bc6c8d0759ed12f1a877445700cf8269f6e",
+      "run_manifest": {
+        "schema_version": 1,
+        "retriever": "dense",
+        "model": "BAAI/bge-m3",
+        "device": "mps:0",
+        "split": "test",
+        "top_k": 100,
+        "counts": {
+          "queries": 300
+        },
+        "latency_ms": {
+          "mean": 45.233,
+          "p50": 41.754,
+          "p95": 64.538
+        },
+        "input_sha256": {
+          "queries.jsonl": "4b2292346898f7280409175c4b01b79381173785996ae4699589bc01f04b8de9",
+          "dense_index_manifest.json": "b35f830c70a2fb630bc23fc29bcc45d2172881f8b32de2a3e8e5d7352a7ffe3f"
+        },
+        "output_sha256": {
+          "dense-bge-m3.jsonl": "031b210d16977b841de3399e42d33bc6c8d0759ed12f1a877445700cf8269f6e"
+        }
+      }
+    },
+    {
+      "dataset_split": "scifact-test",
+      "trial": "trial-2",
+      "system": "rrf",
+      "queries": 300,
+      "run_sha256": "64c7acf34464b13184e641528855ea873f18d3acefcaf0617e4955906e7904ab",
+      "run_manifest": {
+        "retriever": "rrf",
+        "corpus_sha256": "e7931871d177221cce5b5f4ef1bc30cd0e4dcafd4204d594edf27ff62e223505",
+        "input_sha256": {
+          "queries.jsonl": "4b2292346898f7280409175c4b01b79381173785996ae4699589bc01f04b8de9",
+          "bm25_run": "20eba3b10e73eb66141233aec2956963b3062c5f354c7630f2562d4d6f14f40f",
+          "dense_run": "031b210d16977b841de3399e42d33bc6c8d0759ed12f1a877445700cf8269f6e"
+        },
+        "output_sha256": {
+          "rrf.jsonl": "64c7acf34464b13184e641528855ea873f18d3acefcaf0617e4955906e7904ab"
+        },
+        "k": 60,
+        "input_depth": 100,
+        "output_depth": 100,
+        "padding_policy": "exclude marked BM25 padding",
+        "latency_scope": "offline fusion only; excludes retrieval and file loading",
+        "mean_fusion_ms": 0.06852453593940784
+      }
+    },
+    {
+      "dataset_split": "scifact-test",
+      "trial": "trial-3",
+      "system": "bm25",
+      "queries": 300,
+      "run_sha256": "3aef2a4fc66a50ec9ec1b894a680ac113f849f0ab1f57f5b855d0bb026802ef4",
+      "run_manifest": {
+        "schema_version": 1,
+        "retriever": "bm25",
+        "tokenizer": "regex-lower",
+        "k1": 1.5,
+        "b": 0.75,
+        "split": "test",
+        "top_k": 100,
+        "counts": {
+          "queries": 300
+        },
+        "latency_ms": {
+          "mean": 5.264,
+          "p50": 5.111,
+          "p95": 9.448
+        },
+        "input_sha256": {
+          "queries.jsonl": "4b2292346898f7280409175c4b01b79381173785996ae4699589bc01f04b8de9",
+          "bm25_index_manifest.json": "2819205ba3de24031a394d75b9b4b38e3e56662482102c6e56658910228fafda"
+        },
+        "output_sha256": {
+          "bm25.jsonl": "3aef2a4fc66a50ec9ec1b894a680ac113f849f0ab1f57f5b855d0bb026802ef4"
+        }
+      }
+    },
+    {
+      "dataset_split": "scifact-test",
+      "trial": "trial-3",
+      "system": "dense-bge-m3",
+      "queries": 300,
+      "run_sha256": "d5f8a1881e4cf8247284be5e1e4a5b5285bcd7b2d4d3b88eb3fa26c346d0fbdf",
+      "run_manifest": {
+        "schema_version": 1,
+        "retriever": "dense",
+        "model": "BAAI/bge-m3",
+        "device": "mps:0",
+        "split": "test",
+        "top_k": 100,
+        "counts": {
+          "queries": 300
+        },
+        "latency_ms": {
+          "mean": 44.03,
+          "p50": 40.885,
+          "p95": 57.938
+        },
+        "input_sha256": {
+          "queries.jsonl": "4b2292346898f7280409175c4b01b79381173785996ae4699589bc01f04b8de9",
+          "dense_index_manifest.json": "b35f830c70a2fb630bc23fc29bcc45d2172881f8b32de2a3e8e5d7352a7ffe3f"
+        },
+        "output_sha256": {
+          "dense-bge-m3.jsonl": "d5f8a1881e4cf8247284be5e1e4a5b5285bcd7b2d4d3b88eb3fa26c346d0fbdf"
+        }
+      }
+    },
+    {
+      "dataset_split": "scifact-test",
+      "trial": "trial-3",
+      "system": "rrf",
+      "queries": 300,
+      "run_sha256": "4e981b6913751e1dd2448f57bf7598ab57df44722578ec092f3c6e4c8902eef3",
+      "run_manifest": {
+        "retriever": "rrf",
+        "corpus_sha256": "e7931871d177221cce5b5f4ef1bc30cd0e4dcafd4204d594edf27ff62e223505",
+        "input_sha256": {
+          "queries.jsonl": "4b2292346898f7280409175c4b01b79381173785996ae4699589bc01f04b8de9",
+          "bm25_run": "3aef2a4fc66a50ec9ec1b894a680ac113f849f0ab1f57f5b855d0bb026802ef4",
+          "dense_run": "d5f8a1881e4cf8247284be5e1e4a5b5285bcd7b2d4d3b88eb3fa26c346d0fbdf"
+        },
+        "output_sha256": {
+          "rrf.jsonl": "4e981b6913751e1dd2448f57bf7598ab57df44722578ec092f3c6e4c8902eef3"
+        },
+        "k": 60,
+        "input_depth": 100,
+        "output_depth": 100,
+        "padding_policy": "exclude marked BM25 padding",
+        "latency_scope": "offline fusion only; excludes retrieval and file loading",
+        "mean_fusion_ms": 0.0632614236868297
+      }
+    },
+    {
+      "dataset_split": "qasper-dev",
+      "trial": "trial-1",
+      "system": "bm25",
+      "queries": 1005,
+      "run_sha256": "59388b33310ab19781cffd7204ae5288765f87e517c3d383023b57a4d258bb13",
+      "run_manifest": {
+        "schema_version": 1,
+        "retriever": "bm25",
+        "tokenizer": "regex-lower",
+        "k1": 1.5,
+        "b": 0.75,
+        "split": "dev",
+        "top_k": 100,
+        "counts": {
+          "queries": 1005
+        },
+        "latency_ms": {
+          "mean": 5.463,
+          "p50": 5.307,
+          "p95": 9.959
+        },
+        "input_sha256": {
+          "queries.jsonl": "8af2d4bac31a8ea50d0208971b67c684263ff2cb14a747cc45718dd8c994ef5d",
+          "bm25_index_manifest.json": "10b76392c14078fd6a7204be14f19db7baacd67c9c6859ae5d67d1da259e5f32"
+        },
+        "output_sha256": {
+          "bm25.jsonl": "59388b33310ab19781cffd7204ae5288765f87e517c3d383023b57a4d258bb13"
+        }
+      }
+    },
+    {
+      "dataset_split": "qasper-dev",
+      "trial": "trial-1",
+      "system": "dense-bge-m3",
+      "queries": 1005,
+      "run_sha256": "fd299a090c5bfe042a378372a6b875ade9599c978e7f05a7af5d4b502993e938",
+      "run_manifest": {
+        "schema_version": 1,
+        "retriever": "dense",
+        "model": "BAAI/bge-m3",
+        "device": "mps:0",
+        "split": "dev",
+        "top_k": 100,
+        "counts": {
+          "queries": 1005
+        },
+        "latency_ms": {
+          "mean": 39.078,
+          "p50": 38.289,
+          "p95": 46.027
+        },
+        "input_sha256": {
+          "queries.jsonl": "8af2d4bac31a8ea50d0208971b67c684263ff2cb14a747cc45718dd8c994ef5d",
+          "dense_index_manifest.json": "56bf614c17f828bcb48b13782d41007d209f87eb83872be6c0d3dfb1fbd7c933"
+        },
+        "output_sha256": {
+          "dense-bge-m3.jsonl": "fd299a090c5bfe042a378372a6b875ade9599c978e7f05a7af5d4b502993e938"
+        }
+      }
+    },
+    {
+      "dataset_split": "qasper-dev",
+      "trial": "trial-1",
+      "system": "rrf",
+      "queries": 1005,
+      "run_sha256": "eb4c2ebb8b5d3fdae96e17195b99f97c3fc9bc0ff969f196d65bf0a425382a23",
+      "run_manifest": {
+        "retriever": "rrf",
+        "corpus_sha256": "56defa21bc41d929a10033cce2a42df60dc2842bcd67ddf018fd327808a126e6",
+        "input_sha256": {
+          "queries.jsonl": "8af2d4bac31a8ea50d0208971b67c684263ff2cb14a747cc45718dd8c994ef5d",
+          "bm25_run": "59388b33310ab19781cffd7204ae5288765f87e517c3d383023b57a4d258bb13",
+          "dense_run": "fd299a090c5bfe042a378372a6b875ade9599c978e7f05a7af5d4b502993e938"
+        },
+        "output_sha256": {
+          "rrf.jsonl": "eb4c2ebb8b5d3fdae96e17195b99f97c3fc9bc0ff969f196d65bf0a425382a23"
+        },
+        "k": 60,
+        "input_depth": 100,
+        "output_depth": 100,
+        "padding_policy": "exclude marked BM25 padding",
+        "latency_scope": "offline fusion only; excludes retrieval and file loading",
+        "mean_fusion_ms": 0.06393819198299626
+      }
+    },
+    {
+      "dataset_split": "qasper-dev",
+      "trial": "trial-2",
+      "system": "bm25",
+      "queries": 1005,
+      "run_sha256": "67e8fa50ae660e5dff02108a65aeb88f04729517dad40ee2a36594543377a83e",
+      "run_manifest": {
+        "schema_version": 1,
+        "retriever": "bm25",
+        "tokenizer": "regex-lower",
+        "k1": 1.5,
+        "b": 0.75,
+        "split": "dev",
+        "top_k": 100,
+        "counts": {
+          "queries": 1005
+        },
+        "latency_ms": {
+          "mean": 5.39,
+          "p50": 5.247,
+          "p95": 9.801
+        },
+        "input_sha256": {
+          "queries.jsonl": "8af2d4bac31a8ea50d0208971b67c684263ff2cb14a747cc45718dd8c994ef5d",
+          "bm25_index_manifest.json": "10b76392c14078fd6a7204be14f19db7baacd67c9c6859ae5d67d1da259e5f32"
+        },
+        "output_sha256": {
+          "bm25.jsonl": "67e8fa50ae660e5dff02108a65aeb88f04729517dad40ee2a36594543377a83e"
+        }
+      }
+    },
+    {
+      "dataset_split": "qasper-dev",
+      "trial": "trial-2",
+      "system": "dense-bge-m3",
+      "queries": 1005,
+      "run_sha256": "88cdc07d6346e6d1836a1df575e9f7890886d11a347d025315308e26b42a4b1a",
+      "run_manifest": {
+        "schema_version": 1,
+        "retriever": "dense",
+        "model": "BAAI/bge-m3",
+        "device": "mps:0",
+        "split": "dev",
+        "top_k": 100,
+        "counts": {
+          "queries": 1005
+        },
+        "latency_ms": {
+          "mean": 42.092,
+          "p50": 39.352,
+          "p95": 58.532
+        },
+        "input_sha256": {
+          "queries.jsonl": "8af2d4bac31a8ea50d0208971b67c684263ff2cb14a747cc45718dd8c994ef5d",
+          "dense_index_manifest.json": "56bf614c17f828bcb48b13782d41007d209f87eb83872be6c0d3dfb1fbd7c933"
+        },
+        "output_sha256": {
+          "dense-bge-m3.jsonl": "88cdc07d6346e6d1836a1df575e9f7890886d11a347d025315308e26b42a4b1a"
+        }
+      }
+    },
+    {
+      "dataset_split": "qasper-dev",
+      "trial": "trial-2",
+      "system": "rrf",
+      "queries": 1005,
+      "run_sha256": "6aea0b1e59d33a4e7ef3dcb15d0c5c8c6825e60efb961c12a7569a5533ed8048",
+      "run_manifest": {
+        "retriever": "rrf",
+        "corpus_sha256": "56defa21bc41d929a10033cce2a42df60dc2842bcd67ddf018fd327808a126e6",
+        "input_sha256": {
+          "queries.jsonl": "8af2d4bac31a8ea50d0208971b67c684263ff2cb14a747cc45718dd8c994ef5d",
+          "bm25_run": "67e8fa50ae660e5dff02108a65aeb88f04729517dad40ee2a36594543377a83e",
+          "dense_run": "88cdc07d6346e6d1836a1df575e9f7890886d11a347d025315308e26b42a4b1a"
+        },
+        "output_sha256": {
+          "rrf.jsonl": "6aea0b1e59d33a4e7ef3dcb15d0c5c8c6825e60efb961c12a7569a5533ed8048"
+        },
+        "k": 60,
+        "input_depth": 100,
+        "output_depth": 100,
+        "padding_policy": "exclude marked BM25 padding",
+        "latency_scope": "offline fusion only; excludes retrieval and file loading",
+        "mean_fusion_ms": 0.063585373399251
+      }
+    },
+    {
+      "dataset_split": "qasper-dev",
+      "trial": "trial-3",
+      "system": "bm25",
+      "queries": 1005,
+      "run_sha256": "e30c8f1c90e0aa18a4868889c0a5937273d98823af38533ebff83f21f32ea7a5",
+      "run_manifest": {
+        "schema_version": 1,
+        "retriever": "bm25",
+        "tokenizer": "regex-lower",
+        "k1": 1.5,
+        "b": 0.75,
+        "split": "dev",
+        "top_k": 100,
+        "counts": {
+          "queries": 1005
+        },
+        "latency_ms": {
+          "mean": 5.4,
+          "p50": 5.253,
+          "p95": 9.762
+        },
+        "input_sha256": {
+          "queries.jsonl": "8af2d4bac31a8ea50d0208971b67c684263ff2cb14a747cc45718dd8c994ef5d",
+          "bm25_index_manifest.json": "10b76392c14078fd6a7204be14f19db7baacd67c9c6859ae5d67d1da259e5f32"
+        },
+        "output_sha256": {
+          "bm25.jsonl": "e30c8f1c90e0aa18a4868889c0a5937273d98823af38533ebff83f21f32ea7a5"
+        }
+      }
+    },
+    {
+      "dataset_split": "qasper-dev",
+      "trial": "trial-3",
+      "system": "dense-bge-m3",
+      "queries": 1005,
+      "run_sha256": "34b2b8b3efacdcb04b8db81e79d1be8e1bc3908e54b5b8aa353cf37b9c393642",
+      "run_manifest": {
+        "schema_version": 1,
+        "retriever": "dense",
+        "model": "BAAI/bge-m3",
+        "device": "mps:0",
+        "split": "dev",
+        "top_k": 100,
+        "counts": {
+          "queries": 1005
+        },
+        "latency_ms": {
+          "mean": 41.15,
+          "p50": 39.415,
+          "p95": 51.01
+        },
+        "input_sha256": {
+          "queries.jsonl": "8af2d4bac31a8ea50d0208971b67c684263ff2cb14a747cc45718dd8c994ef5d",
+          "dense_index_manifest.json": "56bf614c17f828bcb48b13782d41007d209f87eb83872be6c0d3dfb1fbd7c933"
+        },
+        "output_sha256": {
+          "dense-bge-m3.jsonl": "34b2b8b3efacdcb04b8db81e79d1be8e1bc3908e54b5b8aa353cf37b9c393642"
+        }
+      }
+    },
+    {
+      "dataset_split": "qasper-dev",
+      "trial": "trial-3",
+      "system": "rrf",
+      "queries": 1005,
+      "run_sha256": "f508232f6b03afaf6d99e75a3b8c0ad1a893f2aa483b440ee7e9198bc742574a",
+      "run_manifest": {
+        "retriever": "rrf",
+        "corpus_sha256": "56defa21bc41d929a10033cce2a42df60dc2842bcd67ddf018fd327808a126e6",
+        "input_sha256": {
+          "queries.jsonl": "8af2d4bac31a8ea50d0208971b67c684263ff2cb14a747cc45718dd8c994ef5d",
+          "bm25_run": "e30c8f1c90e0aa18a4868889c0a5937273d98823af38533ebff83f21f32ea7a5",
+          "dense_run": "34b2b8b3efacdcb04b8db81e79d1be8e1bc3908e54b5b8aa353cf37b9c393642"
+        },
+        "output_sha256": {
+          "rrf.jsonl": "f508232f6b03afaf6d99e75a3b8c0ad1a893f2aa483b440ee7e9198bc742574a"
+        },
+        "k": 60,
+        "input_depth": 100,
+        "output_depth": 100,
+        "padding_policy": "exclude marked BM25 padding",
+        "latency_scope": "offline fusion only; excludes retrieval and file loading",
+        "mean_fusion_ms": 0.06834332088694273
+      }
+    }
+  ],
+  "per_query_sha256": "59a5fe38386539263ebd64178f5ecd068a742bdc5cd3e87d908a4293a59e0fa7"
+}

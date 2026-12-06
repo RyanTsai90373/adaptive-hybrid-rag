@@ -1,5 +1,7 @@
 # Member 2 local development timing — 2026-12-05
 
+For later three-trial **held-out** stage timings, commands, compact shareable records and their limitations, see [pipeline benchmark](member2_pipeline_benchmark.md). The figures below remain the earlier train-only development measurements.
+
 **Scope:** one sequential run per configuration on this Mac, train splits only. These are development measurements, not final benchmark results or retrieval-quality metrics. The raw runs and manifests are in `runs/local-timing-member2-v1/` and are Git-ignored. They must be transferred separately.
 
 | Dataset | System | Queries | Mean (ms) | p50 (ms) | p95 (ms) |

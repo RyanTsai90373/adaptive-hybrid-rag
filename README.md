@@ -199,6 +199,7 @@ are excluded from Git.
 Report and handoff pointers: [Member 2 evidence](docs/member2_report_evidence.md),
 [handoff](docs/member2_handoff.md), [architecture PDF](docs/architecture.pdf)
 and [diagram source](scripts/draw_architecture.py). See [local timing](docs/member2_local_timing.md)
+and [repeated held-out pipeline commands and timing](docs/member2_pipeline_benchmark.md)
 and the [stage log](docs/member2_stage_log.md) for current evidence and pending work. Local development BM25 run
 manifests live under `runs/qasper-train/` and `runs/scifact-train/`; runs are
 Git-ignored and must be transferred separately or regenerated.

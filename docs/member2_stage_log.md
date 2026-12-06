@@ -1,5 +1,12 @@
 # Member 2 工作紀錄
 
+## 2026-12-05: repeated held-out stage timing
+
+- Repeated the complete BM25, dense, and offline RRF runs three times on SciFact test and QASPER dev; independently rechecked all six RRF runs. Saved stage timings and run checksums in `results/member2-heldout-timing-v1/`; complete rankings and logs remain in the Git-ignored `runs/member2-heldout-timing-v1/`.
+- Commands, configuration, per-trial summary, comparison method and limitations are documented in `docs/member2_pipeline_benchmark.md`. This is not a measured end-to-end or controlled-load experiment.
+- The orchestration script was edited while active and exited with an error after the six runs had been produced. The six outputs were independently revalidated and the environment end record was collected afterward. The spurious console claim of a fourth QASPER trial was not a real run.
+- A separate full-data wrapper validation was stopped during SciFact dense retrieval because swap usage rose to approximately 15 GB. Partial validation outputs are not benchmark results; the modified wrapper is syntax-checked but has not completed a subsequent full run.
+
 ## 階段 1 — Development 交接資料（2026-12-05）
 
 - 已建立本機 `runs/member2-development-handoff.zip`，約 40 MB；壓縮檔完整性檢查通過。
