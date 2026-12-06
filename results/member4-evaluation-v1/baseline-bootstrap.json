@@ -1,0 +1,165 @@
+{
+  "method": "paired bootstrap over eligible queries, 10000 draws, seed 0, 95% percentile interval",
+  "scope": "fusion against the two required baselines; complements heldout-bootstrap.json, which compares reranking against fusion",
+  "scoring": "evaluate_retrieval.py rules via rerank_analysis.query_metrics; macro means checked against heldout-summary.json before resampling",
+  "input_sha256": {
+    "handoff/member2-retrieval-v1.zip": "b71bb48803f98344cb923e09439f0d437f55ea978d7bab18e891bed031075aeb",
+    "results/member3-rerank-v1/heldout-summary.json": "f8cd15a897978696704f0ce54448572cff86b1fe44ba48402e0668f54ca8541b"
+  },
+  "datasets": {
+    "scifact": {
+      "queries": 300,
+      "differences": {
+        "nDCG@10: rrf - bm25": {
+          "mean_diff": 0.03332670209887776,
+          "ci95": [
+            0.006551133584728127,
+            0.05944218804976969
+          ],
+          "excludes_zero": true
+        },
+        "nDCG@10: rrf - dense": {
+          "mean_diff": 0.03710331222202175,
+          "ci95": [
+            0.00894293219088839,
+            0.06590664420473606
+          ],
+          "excludes_zero": true
+        },
+        "nDCG@10: dense - bm25": {
+          "mean_diff": -0.0037766101231440003,
+          "ci95": [
+            -0.043873293330423925,
+            0.03552614652112506
+          ],
+          "excludes_zero": false
+        },
+        "MRR@10: rrf - bm25": {
+          "mean_diff": 0.0336137566137566,
+          "ci95": [
+            0.002632275132275134,
+            0.06410317460317462
+          ],
+          "excludes_zero": true
+        },
+        "MRR@10: rrf - dense": {
+          "mean_diff": 0.03751058201058201,
+          "ci95": [
+            0.005788359788359785,
+            0.06906084656084654
+          ],
+          "excludes_zero": true
+        },
+        "MRR@10: dense - bm25": {
+          "mean_diff": -0.0038968253968253955,
+          "ci95": [
+            -0.04759656084656086,
+            0.03981613756613757
+          ],
+          "excludes_zero": false
+        },
+        "Recall@10: rrf - bm25": {
+          "mean_diff": 0.033944444444444444,
+          "ci95": [
+            0.0007222222222222226,
+            0.06744444444444445
+          ],
+          "excludes_zero": true
+        },
+        "Recall@10: rrf - dense": {
+          "mean_diff": 0.02727777777777778,
+          "ci95": [
+            -0.009666666666666667,
+            0.06483333333333333
+          ],
+          "excludes_zero": false
+        },
+        "Recall@10: dense - bm25": {
+          "mean_diff": 0.006666666666666664,
+          "ci95": [
+            -0.03988888888888889,
+            0.05322222222222222
+          ],
+          "excludes_zero": false
+        }
+      }
+    },
+    "qasper": {
+      "queries": 646,
+      "differences": {
+        "nDCG@10: rrf - bm25": {
+          "mean_diff": 0.05333743506319826,
+          "ci95": [
+            0.04099433208232459,
+            0.06608007817044668
+          ],
+          "excludes_zero": true
+        },
+        "nDCG@10: rrf - dense": {
+          "mean_diff": 0.026060997491836376,
+          "ci95": [
+            0.011933705752463098,
+            0.04040871365994146
+          ],
+          "excludes_zero": true
+        },
+        "nDCG@10: dense - bm25": {
+          "mean_diff": 0.027276437571361854,
+          "ci95": [
+            0.009260930575179956,
+            0.045824333267630545
+          ],
+          "excludes_zero": true
+        },
+        "MRR@10: rrf - bm25": {
+          "mean_diff": 0.046797139908595,
+          "ci95": [
+            0.032750380854096026,
+            0.06078369944469016
+          ],
+          "excludes_zero": true
+        },
+        "MRR@10: rrf - dense": {
+          "mean_diff": 0.022447048995036606,
+          "ci95": [
+            0.006228193031598607,
+            0.03900621652169639
+          ],
+          "excludes_zero": true
+        },
+        "MRR@10: dense - bm25": {
+          "mean_diff": 0.0243500909135584,
+          "ci95": [
+            0.004005110816256326,
+            0.04480257015086736
+          ],
+          "excludes_zero": true
+        },
+        "Recall@10: rrf - bm25": {
+          "mean_diff": 0.08922428620571038,
+          "ci95": [
+            0.06738906088751291,
+            0.11255589955280357
+          ],
+          "excludes_zero": true
+        },
+        "Recall@10: rrf - dense": {
+          "mean_diff": 0.04385596343800678,
+          "ci95": [
+            0.021775025799793603,
+            0.06575998820580867
+          ],
+          "excludes_zero": true
+        },
+        "Recall@10: dense - bm25": {
+          "mean_diff": 0.04536832276770357,
+          "ci95": [
+            0.01852425180598555,
+            0.07301218733107279
+          ],
+          "excludes_zero": true
+        }
+      }
+    }
+  }
+}

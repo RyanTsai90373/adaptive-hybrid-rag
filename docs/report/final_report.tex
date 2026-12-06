@@ -244,7 +244,16 @@ the median of each statistic across three complete trials.
 Table~\ref{tab:member4-retrieval} shows that fusion improves cutoff-10
 retrieval over either baseline on both benchmarks. QASPER Recall@10 rises
 from .194 (BM25) and .239 (dense) to .283 (RRF); SciFact rises from .761
-and .768 to .795. Reranking further improves QASPER MRR@10 from .166 to
+and .768 to .795. A paired bootstrap over the same eligible queries
+establishes the nDCG@10 gains: RRF exceeds BM25 by .053 (95\% CI
+$[.041,.066]$) and dense by .026 ($[.012,.040]$) on QASPER, and by .033
+($[.007,.059]$) and .037 ($[.009,.066]$) on SciFact. The one cutoff-10
+comparison we cannot establish is SciFact Recall@10 against dense retrieval,
+whose .027 difference spans zero ($[-.010,.065]$); fusion's advantage there
+is in ordering rather than depth-10 coverage. Neither baseline dominates the
+other: dense retrieval beats BM25 on QASPER ($+.027$ nDCG@10,
+$[.009,.046]$) but not measurably on SciFact ($-.004$, $[-.044,.036]$).
+Reranking further improves QASPER MRR@10 from .166 to
 .197, consistent with moving already retrieved evidence toward the top.
 This does not imply improved candidate recall: RRF, always and adaptive retain
 the same 100 chunks, so their depth-100 coverage is unchanged.
