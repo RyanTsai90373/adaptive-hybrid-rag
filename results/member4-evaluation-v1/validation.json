@@ -1,0 +1,32 @@
+{
+  "report": {
+    "main_pages": 5,
+    "total_pages": 6,
+    "references_start_page": 6,
+    "overfull_boxes": 0,
+    "unresolved_references": false,
+    "visual_inspection": "all six pages inspected; final corrected architecture and identifiers checked separately",
+    "original_course_template_confirmed": false
+  },
+  "tests": {
+    "passed": 58,
+    "module_import_errors": 2,
+    "unavailable_modules": {
+      "test_dense_batching": "sentence_transformers is not installed",
+      "test_dense_retrieve": "faiss is not installed"
+    },
+    "targeted_evaluation_tests_passed": 11
+  },
+  "audit": {
+    "all_recorded_input_hashes_current": true,
+    "retrieval_system_dataset_results_recomputed": 10,
+    "qa_system_results_recomputed": 5,
+    "milestone_bm25_verified_with_both_evaluators": true
+  },
+  "external_actions_pending": [
+    "Team content/contribution review",
+    "Confirm original course template",
+    "Canvas upload, access checks and receipts",
+    "Individual team dynamics forms"
+  ]
+}

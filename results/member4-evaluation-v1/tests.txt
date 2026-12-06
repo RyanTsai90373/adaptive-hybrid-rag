@@ -1,0 +1,97 @@
+test_final_freeze_binds_model_workload_settings_and_rankings (test_answer_generation.AnswerGenerationTest.test_final_freeze_binds_model_workload_settings_and_rankings) ... ok
+test_fixed_request_citations_gold_isolation_and_all_query_ids (test_answer_generation.AnswerGenerationTest.test_fixed_request_citations_gold_isolation_and_all_query_ids) ... ok
+test_http_errors_and_timeouts_are_classified (test_answer_generation.AnswerGenerationTest.test_http_errors_and_timeouts_are_classified) ... ok
+test_input_integrity_and_heldout_freeze_guards (test_answer_generation.AnswerGenerationTest.test_input_integrity_and_heldout_freeze_guards) ... ok
+test_insufficient_evidence_and_invalid_citations (test_answer_generation.AnswerGenerationTest.test_insufficient_evidence_and_invalid_citations) ... ok
+test_interruption_marks_partial_output_and_refuses_overwrite (test_answer_generation.AnswerGenerationTest.test_interruption_marks_partial_output_and_refuses_overwrite) ... ok
+test_limits_timeouts_and_malformed_completions (test_answer_generation.AnswerGenerationTest.test_limits_timeouts_and_malformed_completions) ... ok
+test_model_availability_capacity_tokenizer_and_runtime_identity (test_answer_generation.AnswerGenerationTest.test_model_availability_capacity_tokenizer_and_runtime_identity) ... ok
+test_role_controls_remain_json_data (test_answer_generation.AnswerGenerationTest.test_role_controls_remain_json_data) ... ok
+test_build_and_retrieve (test_bm25_pipeline.Bm25PipelineTest.test_build_and_retrieve) ... ok
+test_nonfinite_parameters_rejected_before_output (test_bm25_pipeline.Bm25PipelineTest.test_nonfinite_parameters_rejected_before_output) ... ok
+test_checksum_failure_and_independent_chunk_checks (test_data_validation.DataValidationTest.test_checksum_failure_and_independent_chunk_checks) ... ok
+test_qasper_gold_corruption_with_refreshed_checksums (test_data_validation.DataValidationTest.test_qasper_gold_corruption_with_refreshed_checksums) ... ok
+test_qasper_population_annotations_and_coverage (test_data_validation.DataValidationTest.test_qasper_population_annotations_and_coverage) ... ok
+test_scifact_document_joins_shared_corpus_and_split_check (test_data_validation.DataValidationTest.test_scifact_document_joins_shared_corpus_and_split_check) ... ok
+test_scifact_mapping_and_query_population_corruption (test_data_validation.DataValidationTest.test_scifact_mapping_and_query_population_corruption) ... ok
+test_dense_batching (unittest.loader._FailedTest.test_dense_batching) ... ERROR
+test_dense_retrieve (unittest.loader._FailedTest.test_dense_retrieve) ... ERROR
+test_keeping_padding_rows_would_inflate_recall (test_eval_retrieval.EvalRetrievalTest.test_keeping_padding_rows_would_inflate_recall) ... ok
+test_paragraph_credit_and_padding (test_eval_retrieval.EvalRetrievalTest.test_paragraph_credit_and_padding) ... ok
+test_refuses_run_from_another_query_set (test_eval_retrieval.EvalRetrievalTest.test_refuses_run_from_another_query_set) ... ok
+test_exports_one_latency_per_query_and_checks_run_hash (test_export_member2_timing.ExportTimingTests.test_exports_one_latency_per_query_and_checks_run_hash) ... ok
+test_exact_character_boundary_and_depth_before_deduplication (test_generation_inputs.GenerationInputsTest.test_exact_character_boundary_and_depth_before_deduplication) ... ok
+test_existing_bm25_manifest_chain (test_generation_inputs.GenerationInputsTest.test_existing_bm25_manifest_chain) ... ok
+test_malformed_rankings_fail_before_outputs (test_generation_inputs.GenerationInputsTest.test_malformed_rankings_fail_before_outputs) ... ok
+test_provenance_mismatch_and_unverified_development_runs (test_generation_inputs.GenerationInputsTest.test_provenance_mismatch_and_unverified_development_runs) ... ok
+test_rank_order_deduplication_failures_and_gold_isolation (test_generation_inputs.GenerationInputsTest.test_rank_order_deduplication_failures_and_gold_isolation) ... ok
+test_workload_identity_population_and_overwrite_guards (test_generation_inputs.GenerationInputsTest.test_workload_identity_population_and_overwrite_guards) ... ok
+test_rerank_all_equals_always_and_skip_all_equals_rrf (test_member3_rerank.BoundaryPolicyTest.test_rerank_all_equals_always_and_skip_all_equals_rrf) ... ok
+test_rerank_only_reorders_pool (test_member3_rerank.BoundaryPolicyTest.test_rerank_only_reorders_pool) ... ok
+test_single_signal_masks (test_member3_rerank.BoundaryPolicyTest.test_single_signal_masks) ... ok
+test_chunks_fold_to_units_by_best_rank (test_member3_rerank.MetricTest.test_chunks_fold_to_units_by_best_rank) ... ok
+test_policy_metrics_mix_rrf_and_always (test_member3_rerank.MetricTest.test_policy_metrics_mix_rrf_and_always) ... ok
+test_no_gain_requires_matching_always (test_member3_rerank.SelectionRuleTest.test_no_gain_requires_matching_always) ... ok
+test_retain_fraction_of_gain (test_member3_rerank.SelectionRuleTest.test_retain_fraction_of_gain) ... ok
+test_rank_validation_and_percentiles (test_online_member2.OnlineBenchmarkTests.test_rank_validation_and_percentiles) ... ok
+test_reference_checks_query_coverage_and_ranks (test_online_member2.OnlineBenchmarkTests.test_reference_checks_query_coverage_and_ranks) ... ok
+test_timing_verifier_checks_checksum_and_stage_sum (test_online_member2.OnlineBenchmarkTests.test_timing_verifier_checks_checksum_and_stage_sum) ... ok
+test_disagreement_excluded (test_qa_metrics.QATest.test_disagreement_excluded) ... ok
+test_failures_count_as_zero_and_sources_verified (test_qa_metrics.QATest.test_failures_count_as_zero_and_sources_verified) ... ok
+test_false_is_no (test_qa_metrics.QATest.test_false_is_no) ... ok
+test_token_overlap (test_qa_metrics.QATest.test_token_overlap) ... ok
+test_latency_is_ignored_but_rank_and_score_changes_are_reported (test_repeated_member2.RepeatedRunComparisonTests.test_latency_is_ignored_but_rank_and_score_changes_are_reported) ... ok
+test_gate_boundaries (test_rerank_policy.RerankTest.test_gate_boundaries) ... ok
+test_heldout_requires_frozen_policy_before_outputs (test_rerank_policy.RerankTest.test_heldout_requires_frozen_policy_before_outputs) ... ok
+test_invalid_scores_rejected (test_rerank_policy.RerankTest.test_invalid_scores_rejected) ... ok
+test_reorders_only_pool_and_stable_ties (test_rerank_policy.RerankTest.test_reorders_only_pool_and_stable_ties) ... ok
+test_timing_nearest_rank (test_rerank_policy.RerankTest.test_timing_nearest_rank) ... ok
+test_known_ranking (test_retrieval_metrics.RetrievalMetricsTest.test_known_ranking) ... ok
+test_no_hits (test_retrieval_metrics.RetrievalMetricsTest.test_no_hits) ... ok
+test_scifact_document_deduplication_and_provenance (test_retrieval_metrics.RetrievalMetricsTest.test_scifact_document_deduplication_and_provenance) ... ok
+test_requires_identical_corpus_and_preserves_source_split (test_reuse_dense_index.ReuseTest.test_requires_identical_corpus_and_preserves_source_split) ... ok
+test_duplicate_rejected (test_rrf.RRFTest.test_duplicate_rejected) ... ok
+test_fusion_and_padding (test_rrf.RRFTest.test_fusion_and_padding) ... ok
+test_ties_sorted_by_id (test_rrf.RRFTest.test_ties_sorted_by_id) ... ok
+test_checksum_settings_and_overwrite_guards (test_scifact_preparation.SciFactPreparationTest.test_checksum_settings_and_overwrite_guards) ... ok
+test_invalid_annotations_fail_before_output (test_scifact_preparation.SciFactPreparationTest.test_invalid_annotations_fail_before_output) ... ok
+test_reproducibility_and_shared_corpus (test_scifact_preparation.SciFactPreparationTest.test_reproducibility_and_shared_corpus) ... ok
+test_windows_provenance_and_document_labels (test_scifact_preparation.SciFactPreparationTest.test_windows_provenance_and_document_labels) ... ok
+test_nearest_rank_and_one_observation_per_query (test_timing_summary.TimingTest.test_nearest_rank_and_one_observation_per_query) ... ok
+
+======================================================================
+ERROR: test_dense_batching (unittest.loader._FailedTest.test_dense_batching)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_dense_batching
+Traceback (most recent call last):
+  File "/Library/Frameworks/Python.framework/Versions/3.11/lib/python3.11/unittest/loader.py", line 407, in _find_test_path
+    module = self._get_module_from_name(name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.11/lib/python3.11/unittest/loader.py", line 350, in _get_module_from_name
+    __import__(name)
+  File "/Users/andy/Desktop/db/adaptive-hybrid-rag/tests/test_dense_batching.py", line 10, in <module>
+    from build_dense_index import build_index
+  File "/Users/andy/Desktop/db/adaptive-hybrid-rag/scripts/build_dense_index.py", line 10, in <module>
+    from sentence_transformers import SentenceTransformer
+ModuleNotFoundError: No module named 'sentence_transformers'
+
+
+======================================================================
+ERROR: test_dense_retrieve (unittest.loader._FailedTest.test_dense_retrieve)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_dense_retrieve
+Traceback (most recent call last):
+  File "/Library/Frameworks/Python.framework/Versions/3.11/lib/python3.11/unittest/loader.py", line 407, in _find_test_path
+    module = self._get_module_from_name(name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.11/lib/python3.11/unittest/loader.py", line 350, in _get_module_from_name
+    __import__(name)
+  File "/Users/andy/Desktop/db/adaptive-hybrid-rag/tests/test_dense_retrieve.py", line 6, in <module>
+    import faiss
+ModuleNotFoundError: No module named 'faiss'
+
+
+----------------------------------------------------------------------
+Ran 60 tests in 1.668s
+
+FAILED (errors=2)

@@ -1,0 +1,458 @@
+% Complete report assembled from implementation and saved experimental evidence.
+% Uses the acmart sigconf/nonacm format of docs/milestone.tex. The course's
+% read-only Overleaf template currently returns an error; exact template parity
+% must be confirmed if the instructor's original source becomes available.
+\documentclass[sigconf,nonacm]{acmart}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\settopmatter{printacmref=false,printccs=false}
+\setlength{\emergencystretch}{2em}
+
+\begin{document}
+\title{Adaptive Hybrid RAG: When Does Reranking Pay?}
+\author{Wei-Po Lin}
+\affiliation{\institution{Georgia Institute of Technology}\country{USA}}
+\author{Yu-An Chen}
+\affiliation{\institution{Georgia Institute of Technology}\country{USA}}
+\author{You-Hsiang Tsai}
+\affiliation{\institution{Georgia Institute of Technology}\country{USA}}
+\author{Siang-Yu Cheng}
+\affiliation{\institution{Georgia Institute of Technology}\country{USA}}
+\renewcommand{\shortauthors}{Lin et al.}
+
+\begin{abstract}
+Cross-encoder reranking improves retrieval only when useful evidence is already
+among its candidates. We implement a hybrid retrieval-augmented generation
+system combining BM25, BGE-M3 dense retrieval, reciprocal rank fusion (RRF),
+and a confidence gate that selectively invokes a cross-encoder. On held-out
+QASPER and BEIR-SciFact, the shared gate reranks approximately 83\% of queries
+and reduces mean retrieval-through-reranking latency by approximately 14\%
+relative to always reranking in a same-machine stage benchmark. Its QASPER
+nDCG@10 is .197 versus .200 for always reranking; on SciFact it reaches .698
+versus .690. A separate 100-question cited-QA experiment finds small,
+statistically uncertain F1 differences. Error analysis shows that low
+retriever agreement can signal either useful ranking uncertainty or missing
+evidence, explaining why the gate behaves differently across benchmarks.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+Scientific question answering requires finding evidence before generating an
+answer. Sparse retrieval is inexpensive and sensitive to exact terminology;
+dense retrieval can find semantically related text but may miss specific
+entities or return passages from the wrong paper. Fusion can combine their
+strengths, while a cross-encoder can improve ordering at additional query-time
+cost. Applying that model to every query assumes that every candidate ranking
+can benefit from it.
+
+We investigate a cheaper decision: rerank only when lexical and semantic
+retrievers disagree or when fusion has no clear leading candidate. Our
+contribution is an implemented, reproducible comparison of five systems,
+including both required baselines, on two scientific retrieval workloads;
+a train-selected adaptive gate with recorded decisions and measured costs;
+and an analysis of when its confidence signals fail. The findings favor
+fusion consistently, but qualify the adaptive hypothesis: avoiding harmful
+reranks helps SciFact, whereas missing evidence limits QASPER. We separately
+evaluate answer quality and provenance rather than treating retrieval scores
+or valid citations as proof that an answer is correct.
+
+\section{Design and Implementation}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/architecture-final.pdf}
+\caption{Implemented pipeline. Both retrievers search the same prepared corpus.
+The gate either retains RRF order or reranks its first 50 chunks; generation
+uses up to 10 final chunks. Generation and answer scoring are evaluated on
+QASPER; SciFact is evaluated for retrieval. Gold labels enter evaluation only.}
+\label{fig:architecture}
+\end{figure*}
+
+\subsection{Data, Indexes, and Baselines}
+We implement deterministic preprocessing into source paragraphs, chunks,
+questions, and separate annotations. A chunk contains at most 180 whitespace
+words with 30 words of overlap and never crosses a source paragraph. Chunk
+IDs encode their source and offsets; manifests record source and output
+checksums. QASPER abstracts and body paragraphs are searchable. SciFact uses
+abstract text, retaining titles as metadata. Reference answers and relevance
+labels are excluded from retrieval indexes and generation prompts.
+
+Our BM25 implementation uses lowercased Unicode word tokens, $k_1=1.5$ and
+$b=.75$, with the standard length-normalized term-frequency formulation
+\cite{bm25}. It builds postings and document lengths, accumulates terms in
+stable order, breaks ties by chunk ID, and marks zero-score fill rows as
+padding. Parameter, query, and score checks reject non-finite or malformed
+input before a partial run can be mistaken for a complete result.
+
+Dense retrieval uses the pretrained dense representation of
+\texttt{BAAI/bge-m3} \cite{bge}, without task-specific training or its sparse
+and multi-vector modes. We normalize 1,024-dimensional vectors and use exact
+FAISS \texttt{IndexFlatIP} search \cite{faiss}. Each retriever returns 100
+chunks per query. The dense implementation checks token limits, model/index
+dimensions, index/ID counts, positive depths and batches, and returned
+neighbors; invalid FAISS sentinels and duplicates fail rather than producing
+fabricated hits. Models and indexes are initialized before timed queries.
+
+\subsection{Fusion and Selective Reranking}
+For chunk $c$, RRF \cite{rrf} assigns
+\begin{equation}
+ s(c)=\sum_{r\in\{\mathrm{BM25},\mathrm{dense}\}:c\in r}
+       \frac{1}{60+\operatorname{rank}_{r}(c)}.
+\end{equation}
+Explicit BM25 padding contributes nothing. We join by chunk ID, reject
+duplicate candidates within a list, sort ties by chunk ID, and retain the
+best 100 fused chunks. This avoids comparing differently scaled BM25 and
+cosine scores directly.
+
+Always-rerank scores the first 50 fused chunks with
+\path{cross-encoder/ms-marco-MiniLM-L6-v2} \cite{crossencoder}, batch size
+16 and maximum pair length 512 tokens. Long pairs can be truncated. We sort
+this pool by cross-encoder score, preserve RRF order for ties, and append
+unchanged RRF ranks 51--100. Thus the model changes ordering, not pool
+membership.
+
+The adaptive gate computes two signals before any cross-encoder inference:
+top-10 chunk agreement $a=|B_{10}\cap D_{10}|/10$, excluding BM25 padding,
+and the unnormalized RRF score gap $g=s_1-s_2$. It reranks when
+\begin{equation}
+ (a<A)\ \lor\ (g<G),
+\end{equation}
+otherwise retaining RRF. The primary shared gate uses $A=.1$ and
+$G=.0023351335251284196$. Triggered queries use exactly the same model and
+50-chunk pool as always-rerank.
+
+Threshold selection uses train only: 12 agreement thresholds and 21 gap
+quantiles, minimizing mean rerank rate subject to retaining at least 90\%
+of always-rerank's nDCG@10 improvement over RRF on each benchmark, or matching
+always-rerank where it does not help. We also examine a secondary
+per-benchmark gate selected by the same rule before held-out scoring. These
+are development constraints, not guarantees on unseen questions.
+
+\subsection{Generation and Provenance}
+For each system, we prepare question/context packets from its first 10 ranked
+chunks, remove explicit padding and exact duplicate text, and retain a
+whole-chunk prefix within 16,000 rendered Unicode characters. Contexts differ
+with retrieval, but selection rules are identical. Labels such as
+\texttt{[C1]} resolve to the supplied text, chunk, paragraph and source paper.
+
+The fixed prompt requests a cited JSON answer or an explicit insufficient-
+evidence response from \texttt{qwen3:8b} \cite{qwen}, served locally with
+Ollama: temperature 0, seed 0, non-thinking mode, 16,384 context tokens, and
+at most 512 output tokens. A freeze file binds the workload, model digest,
+prompt and ranking hashes before generation. Requests disable silent
+truncation/context shifting. There is one attempt without repair. We save
+exact supplied context, raw output, settings, usage, timing, status and source
+IDs. Citation checks establish that labels resolve to supplied chunks;
+they do not establish entailment or answer correctness.
+
+\section{Experimental Setup}
+\subsection{Benchmarks and Workloads}
+We use QASPER v0.3 \cite{qasper} and the BEIR distribution
+\cite{beir} of SciFact \cite{scifact}. Table~\ref{tab:data} records our
+prepared builds. Retrieval searches the entire split corpus without filtering
+to a question's parent paper. This is harder than paper-conditioned QASPER
+QA, especially for generic questions; absolute scores should be interpreted
+within this protocol.
+
+\begin{table}[t]
+\centering\small
+\caption{Prepared workloads. Eligible counts apply to retrieval scoring;
+all questions are retrieved. SciFact splits share the abstract corpus.}
+\label{tab:data}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Dataset & Split & Papers & Chunks & Queries & Eligible \\
+\midrule
+QASPER & train & 888 & 50,189 & 2,593 & 1,836 \\
+QASPER & dev & 281 & 14,176 & 1,005 & 646 \\
+SciFact & train & 5,183 & 8,424 & 809 & 809 \\
+SciFact & test & 5,183 & 8,424 & 300 & 300 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Train supports development and threshold selection; QASPER dev and SciFact
+test are held out for quality evaluation. QASPER requires answerable
+annotations, nonempty gold paragraphs, and complete unambiguous evidence
+mapping. Exact matches and unambiguous whitespace-normalized matches become
+positives. Of 1,005 dev questions, 359 are excluded: 75 answerability
+disagreements, 60 unanswerable, 38 annotations without evidence, 142
+figure/table evidence, 38 section headings, and 6 ambiguous mappings. These
+are mutually exclusive reasons. SciFact includes all 300 test claims with
+positive document qrels; no query subset is sampled for retrieval.
+
+QA uses 100 answerable, fully mapped QASPER dev questions, selected by
+sorting SHA-256 hashes of \texttt{cs6400-qa-v1:query\_id} and taking the
+first 100 without consulting retrieval outputs. All five systems use exactly
+these questions. SciFact relevance judgments do not provide answer texts,
+so its evaluation is retrieval only.
+
+\subsection{Metrics and Validation}
+We collapse chunks into distinct source paragraphs for QASPER and documents
+for SciFact, preserving first occurrence order. For relevance set $E_q$ and
+deduplicated ranking $L_q$, Recall@$k$ is
+$|E_q\cap L_q[:k]|/|E_q|$, hit rate is whether this intersection is nonempty,
+and MRR@10 averages the reciprocal first relevant rank, or zero if none
+occurs within 10. Binary nDCG@10 discounts each relevant hit by
+$1/\log_2(i+1)$ and divides by the ideal score for that query. Metrics are
+macro-averaged over eligible queries. We retain Recall@1/5/10/20/100 and hit
+rates in saved CSVs, emphasizing cutoff 10 in the report. Chunk-depth
+cross-checks are available from the milestone evaluator. Explicit padding is
+removed; dense or cross-encoder scores are not filtered merely for being
+nonpositive. Missing required queries cause validation failure rather than a
+smaller denominator; complete rankings with no relevant hits score zero.
+
+QA token F1 lowercases text, removes citation labels, punctuation and English
+articles, and counts token overlap as a multiset. We join extractive spans,
+retain free-form answers and yes/no references (including Boolean false as
+``no''), and take maximum F1 across answerable references. Unanswerable or
+disagreement records are excluded; format/citation failures and abstentions
+count as zero in the overall score. The selected workload has no reference-
+based exclusions. Retrieval and QA therefore have separate denominators.
+
+Checks verify corpus/query/run checksums, ranking integrity, paragraph/document
+deduplication and failure handling. Rerank-all reproduces always-rerank;
+skip-all reproduces RRF; live adaptive decisions and rankings match the
+cached simulation. We recovered the original milestone evaluator and its
+three tests; the historical BM25 train metrics reproduce within six-decimal
+rounding. Independent QASPER dev scoring with that evaluator also agrees
+with the current scorer. Final assembly re-scored all ten held-out retrieval
+results and all five QA files against handed-off labels. Statistical
+comparisons use 10,000 paired bootstrap resamples and 95\% percentile intervals;
+these exploratory comparisons are not adjusted for multiple testing.
+
+\subsection{Environment and Timing}
+Held-out quality runs use BGE-M3 float16 on Apple MPS. Cross-encoder revision
+is \texttt{233902d}; dense query/timing revision is \texttt{5617a9f}.
+Original dense index manifests do not record build-time model revision.
+The same-machine benchmark uses an Apple M5, Python 3.11.16, PyTorch 2.15.0,
+Sentence Transformers 6.2.0, FAISS 1.15.1, one FAISS thread, and one query at
+a time after warm-up. BM25 and dense retrieval execute sequentially.
+
+For each question, we measure sparse retrieval, dense encoding/search,
+fusion, gate and cross-encoder stages in one process. System totals sum only
+the stages that system would execute: adaptive includes measured cross-encoder
+time only if its gate fires. Thus these are totals derived from common
+per-query stage measurements, supported separately by live adaptive runs,
+not independent service-level measurements of five deployed systems. We
+exclude loading, warm-up, output writing, network and generation. Percentiles
+use one observation per query and the nearest-rank estimator; the table gives
+the median of each statistic across three complete trials.
+
+\section{Evaluation and Analysis}
+\input{generated/retrieval.tex}
+\subsection{Retrieval Quality}
+Table~\ref{tab:member4-retrieval} shows that fusion improves cutoff-10
+retrieval over either baseline on both benchmarks. QASPER Recall@10 rises
+from .194 (BM25) and .239 (dense) to .283 (RRF); SciFact rises from .761
+and .768 to .795. Reranking further improves QASPER MRR@10 from .166 to
+.197, consistent with moving already retrieved evidence toward the top.
+This does not imply improved candidate recall: RRF, always and adaptive retain
+the same 100 chunks, so their depth-100 coverage is unchanged.
+
+Always-rerank improves QASPER nDCG@10 over RRF by .023 (95\% CI
+$[.009,.037]$); adaptive improves it by .020 ($[.007,.034]$), retaining
+approximately 89\% of the observed gain while reranking 834/1,005 queries
+(83.0\%). Adaptive versus always is $-.003$ ($[-.007,.002]$), with no clear
+difference at this sample size. On SciFact the shared gate reranks 250/300
+queries (83.3\%) and exceeds always-rerank by .009 nDCG@10
+($[.001,.017]$). Its .024 gain over RRF has an interval spanning zero
+($[-.001,.049]$). We distinguish these comparisons rather than claiming
+every observed increase is statistically established.
+
+\subsection{Efficiency and the Cost of Generation}
+\input{generated/latency.tex}
+Table~\ref{tab:member4-latency} shows that reranking dominates retrieval:
+the cross-encoder contributes approximately 169 ms per SciFact query and
+95 ms per QASPER query in the always-rerank benchmark, whereas fusion and the
+gate are inexpensive. The shared gate lowers mean totals from 188.5 to
+161.7 ms on SciFact and 112.2 to 96.2 ms on QASPER, approximately 14\% on
+both. Its p95 changes little because most queries still invoke the model.
+Reported pair counts are 12,500 instead of 15,000 for SciFact and 41,700
+instead of 50,250 for QASPER; an invocation here means a query-level rerank,
+which processes 50 pairs in batches of 16, rather than one pair or batch.
+
+Dense indexes were rebuilt on the M5 for timing. Their float16 vectors
+differ slightly from the quality-run indexes: top-50 pool sets match for
+261/300 SciFact and 886/1,005 QASPER queries. Quality scores therefore come
+from the original evaluated rankings; timing characterizes a matched
+configuration, not byte-identical rankings. We do not combine these M5
+measurements with the separate M1 measurements. Saved M5 aggregate statistics
+are available, but raw per-query timing files are not included in this
+checkout for an independent percentile recount.
+
+\subsection{Signal and Candidate-Pool Diagnostics}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/train-tradeoff.pdf}
+\caption{Development-split quality versus reranking rate. Curves show the
+best gate of each family at or below a rate; gray indicates random selection.
+Stars identify frozen gates. These are tuning results, not held-out curves.}
+\label{fig:tradeoff}
+\end{figure}
+Figure~\ref{fig:tradeoff} explains why one confidence rule does not transfer
+uniformly. On SciFact train, questions with agreement below .1 gain .042
+nDCG@10 from reranking; agreement at least .7 instead loses .034. On SciFact
+test, among the 50 questions the shared gate skips, reranking would help
+3 and hurt 9. Skipping can therefore improve both cost and quality.
+
+On QASPER, however, 325/646 eligible questions have no gold paragraph in the
+50-chunk pool, compared with 25/300 SciFact questions. Mean pool recall is
+.402 versus .912. Among low-agreement QASPER questions ($a<.1$), only 24\%
+have gold in the pool, versus 92\% when $a\geq.5$. The gate still reranks
+264 questions with no gold candidate. Disagreement can mean the evidence was
+never retrieved, which no reordering can fix. Always reranking helps 128
+QASPER questions and hurts 89 in per-query nDCG@10, with 429 unchanged.
+
+The secondary per-benchmark SciFact gate ($A=.1,G=0$) reranks only 6.7\%
+of test queries and reaches .682 nDCG@10, versus .698 for the shared gate.
+Its M5 mean total is 30.4 ms, but it retains only about 47\% of always-
+rerank's gain over RRF on test despite meeting the 90\% development target.
+The QASPER-specific gate remains near an 83\% rerank rate and .201 nDCG@10.
+This is a useful sensitivity result, not evidence that a low-cost threshold
+selected on a small tail reliably generalizes.
+
+\subsection{QA Accuracy and Evidence}
+\input{generated/qa.tex}
+Table~\ref{tab:member4-qa} reports QA separately. Gold evidence reaches
+the supplied context for 21\% of BM25, 24\% of dense, 30\% of RRF, 34\% of
+always and 32\% of adaptive questions. F1 increases from approximately .12
+to .14, but the 100-question differences are uncertain: always minus RRF is
+.011 (95\% CI $[-.007,.030]$), and adaptive minus always is $-.002$
+($[-.006,.004]$). These results are consistent with the retrieval analysis
+without independently proving an answer-quality improvement.
+
+\paragraph{Successful retrieval changes the answer.}
+For ``What are the two neural embedding models?'', RRF answers
+``Show\&Tell'' and ``LRCN1u'' with a valid citation to an unrelated captioning
+paper, \texttt{qasper:1912.08960:s8:p0} (F1 .24). Adaptive instead answers
+``Concept Raw Context model (CRC)'' and ``Concept-Concept Context model
+(3C)'' with \texttt{[C1]}, resolving to chunk
+\path{qasper:1702.03342:s0:p8:w180-o30:0-132} in
+\emph{Learning Concept Embeddings for Efficient Bag-of-Concepts Densification}.
+The supplied paragraph explicitly introduces the two models; the reference
+names CRC and 3C, and answer F1 is .64. Partial F1 reflects reference wording
+and token overlap rather than a binary correctness judgment.
+
+\paragraph{Resolved citations can support the wrong answer.}
+For ``How is the effectiveness of this pipeline approach evaluated?'', the
+reference describes an ontology populated with 3,121 event entries from
+51 documents. Adaptive instead discusses Lead-3 and Lead-3-AMR (F1 .10),
+citing supplied chunk
+\path{qasper:1706.01678:s7:p3:w180-o30:0-128} from
+\emph{Text Summarization using Abstract Meaning Representation}. That
+passage discusses AMR baseline evaluation, but comes from a different paper.
+The source link is valid while the answer fails the question's intended
+context. Saved examples include exact supplied passages and references.
+
+Across the 500 answers, 37 are rejected: 29 list citations without placing
+them in the answer text, 4 use unavailable labels, and 4 attempt abstention
+without the required response text. These failures score zero. Every accepted
+answer has citations resolving to supplied context. Generation averages
+7.2--8.1 s per answer with roughly 2.1--2.3k prompt tokens and 75--90 output
+tokens. This dwarfs the roughly 16--27 ms mean retrieval savings, so the
+gate's efficiency contribution is chiefly to retrieval workloads, rather than
+a large measured reduction in full QA response time.
+
+\section{Limitations and Lessons Learned}
+The evaluation excludes incompletely mapped and unanswerable QASPER questions
+and samples only 100 eligible questions for QA, limiting coverage. Generic
+paper-relative questions become underspecified in whole-corpus search.
+There are 58 identical question texts across QASPER train/dev and 2 across
+SciFact train/test despite different IDs; we retain upstream splits and
+disclose this overlap rather than claiming complete text disjointness.
+Retrieval settings were confirmed after held-out runs existed, although
+records report no held-out tuning. Adaptive thresholds were frozen before
+held-out scoring. Train-selected thresholds lack cross-validation, the pool
+size is fixed at 50, the cross-encoder is not adapted to scientific text,
+and timing is specific to one laptop configuration.
+
+Implementation changed our initial design. We replaced the proposal's short-
+context MiniLM dense encoder with BGE-M3 after identifying long-chunk
+truncation risk. An early evaluator credited overlapping chunks independently;
+paragraph folding and regression fixtures prevent double counting. Missing
+FAISS neighbors could become repeated final chunks; validation now rejects
+those sentinels. On macOS, mixed PyTorch/FAISS threading and import order
+caused crashes, addressed in the measured configuration by importing
+Sentence Transformers first and using one FAISS thread.
+
+Most importantly, low confidence is not one failure mode. Ranking uncertainty
+can benefit from a cross-encoder, while absent evidence requires better
+candidate retrieval. A shared confidence gate saves modest work here, and
+aggressively minimizing rerank rate on a small development tail overfits.
+The practical lesson is to inspect pool coverage, harmful reranks and skipped
+opportunities together, and to report measured costs beside quality and
+uncertainty. Reliable evidence mappings, failure accounting and saved
+provenance made these negative findings visible.
+
+\clearpage
+\begin{thebibliography}{9}
+\bibitem{bm25} Stephen Robertson and Hugo Zaragoza. 2009.
+The Probabilistic Relevance Framework: BM25 and Beyond.
+\emph{Foundations and Trends in Information Retrieval} 3(4), 333--389.
+\url{https://doi.org/10.1561/1500000019}
+\bibitem{qasper} Pradeep Dasigi, Kyle Lo, Iz Beltagy, Arman Cohan,
+Noah A. Smith, and Matt Gardner. 2021.
+A Dataset of Information-Seeking Questions and Answers Anchored in Research Papers.
+In \emph{NAACL}. \url{https://aclanthology.org/2021.naacl-main.365/}
+\bibitem{scifact} David Wadden, Shanchuan Lin, Kyle Lo, Lucy Lu Wang,
+Madeleine van Zuylen, Arman Cohan, and Hannaneh Hajishirzi. 2020.
+Fact or Fiction: Verifying Scientific Claims. In \emph{EMNLP}.
+\url{https://aclanthology.org/2020.emnlp-main.609/}
+\bibitem{beir} Nandan Thakur, Nils Reimers, Andreas R\"uckl\'e,
+Abhishek Srivastava, and Iryna Gurevych. 2021.
+BEIR: A Heterogenous Benchmark for Zero-shot Evaluation of Information Retrieval Models.
+\url{https://arxiv.org/abs/2104.08663}
+\bibitem{bge} Jianlv Chen, Shitao Xiao, Peitian Zhang, Kun Luo,
+Defu Lian, and Zheng Liu. 2024.
+M3-Embedding: Multi-Linguality, Multi-Functionality, Multi-Granularity Text
+Embeddings Through Self-Knowledge Distillation.
+\url{https://arxiv.org/abs/2402.03216}
+\bibitem{faiss} Matthijs Douze et al. 2024.
+The Faiss Library. \url{https://arxiv.org/abs/2401.08281}
+\bibitem{rrf} Gordon V. Cormack, Charles L. A. Clarke, and Stefan B\"uttcher. 2009.
+Reciprocal Rank Fusion Outperforms Condorcet and Individual Rank Learning Methods.
+In \emph{SIGIR}, 758--759. \url{https://doi.org/10.1145/1571941.1572114}
+\bibitem{crossencoder} Sentence Transformers. MS MARCO MiniLM-L6-v2 cross-encoder model card.
+\url{https://huggingface.co/cross-encoder/ms-marco-MiniLM-L6-v2}
+\bibitem{qwen} An Yang et al. 2025.
+Qwen3 Technical Report. \url{https://arxiv.org/abs/2505.09388}
+\end{thebibliography}
+
+\section*{AI Usage Statement}
+\textbf{Tools and purposes.} We used two AI coding assistants. Claude Code
+(Anthropic) was used substantially to write and revise the reranking, gate
+selection, analysis and QA-summary scripts and their tests, and to draft
+\texttt{docs/member3\_reranking.md}. OpenAI Codex was used to recover the
+milestone evaluator and its manifests, to write the final verification script
+\path{scripts/verify_final_evaluation.py}, and to assemble this report.
+Earlier in the project, AI coding assistance was used substantially for the
+BM25 validation logic, the RRF implementation, and their tests and
+documentation. Both tools also provided writing assistance for this report and
+the README.
+
+\textbf{Parts with substantial assistance.} Substantial AI assistance covers
+the BM25 validation logic, RRF fusion, the candidate pool and adaptive gate,
+train-only threshold selection, the retrieval and QA scorers, the timing
+harness, the final verification script, and most unit tests. The benchmark and
+split choices, the eligibility and evidence-matching rules, the gate's
+confidence signals, the 90\% retention selection rule, every experiment
+execution, and the interpretation in Sections~4 and~5 are the team's own.
+
+\textbf{Review and verification.} Each member reviewed the AI-assisted code in
+the component they own, ran its tests, and checked its reported numbers against
+the saved result files. Final verification was performed across members rather
+than only by each author:
+\path{results/member4-evaluation-v1/audit.json} re-scores all ten held-out
+retrieval results and all five QA answer files from the committed rankings and
+answers, verifies the SHA-256 of every input, and reconciles the milestone BM25
+train metrics against both the current and the recovered original evaluator.
+\path{scripts/verify_rerank_runs.py} confirms with zero mismatches that forcing
+the gate on reproduces always-rerank, forcing it off reproduces RRF, and the
+live adaptive run matches the cached simulation. A freeze file binds the QA
+workload, model digest, prompt and ranking hashes before generation. Regression
+fixtures cover paragraph folding, FAISS sentinels, padding handling and QA
+failure accounting; 58 tests pass, with two dense modules requiring FAISS and
+Sentence Transformers. Pretrained models, libraries and published algorithms
+are cited above. These checks substantiate the reported artifacts; they do not
+establish that every generated answer is correct.
+\end{document}

@@ -1,0 +1,2 @@
+# Optional report build/page-count dependency; not needed for retrieval or QA.
+pypdf>=5,<7

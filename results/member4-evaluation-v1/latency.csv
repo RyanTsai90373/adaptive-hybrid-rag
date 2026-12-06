@@ -1,0 +1,11 @@
+dataset,split,system,mean_ms,p50_ms,p95_ms,source,scope
+scifact,test,bm25,2.61688806,2.516375,4.793125,results/member3-rerank-v1/end-to-end-scifact-test.json,M5 retrieval through reranking; generation excluded; aggregate-only verification
+scifact,test,dense,16.47272346,16.461792,17.59325,results/member3-rerank-v1/end-to-end-scifact-test.json,M5 retrieval through reranking; generation excluded; aggregate-only verification
+scifact,test,rrf,19.14007696,19.069,22.058958,results/member3-rerank-v1/end-to-end-scifact-test.json,M5 retrieval through reranking; generation excluded; aggregate-only verification
+scifact,test,always,188.52985402,188.599125,217.668875,results/member3-rerank-v1/end-to-end-scifact-test.json,M5 retrieval through reranking; generation excluded; aggregate-only verification
+scifact,test,adaptive,161.72601873333332,184.32875,216.39429099999998,results/member3-rerank-v1/end-to-end-scifact-test.json,M5 retrieval through reranking; generation excluded; aggregate-only verification
+qasper,dev,bm25,2.6882381542288556,2.613084,4.764791,results/member3-rerank-v1/end-to-end-qasper-dev.json,M5 retrieval through reranking; generation excluded; aggregate-only verification
+qasper,dev,dense,14.779197111442786,14.565459,16.520959,results/member3-rerank-v1/end-to-end-qasper-dev.json,M5 retrieval through reranking; generation excluded; aggregate-only verification
+qasper,dev,rrf,17.520298780099502,17.266917,21.105584,results/member3-rerank-v1/end-to-end-qasper-dev.json,M5 retrieval through reranking; generation excluded; aggregate-only verification
+qasper,dev,always,112.22260178308457,111.826292,137.104625,results/member3-rerank-v1/end-to-end-qasper-dev.json,M5 retrieval through reranking; generation excluded; aggregate-only verification
+qasper,dev,adaptive,96.22974755124378,108.34441699999999,135.817666,results/member3-rerank-v1/end-to-end-qasper-dev.json,M5 retrieval through reranking; generation excluded; aggregate-only verification
