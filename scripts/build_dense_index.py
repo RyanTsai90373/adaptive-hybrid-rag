@@ -5,9 +5,11 @@ import time
 from pathlib import Path
 
 from dense_retrieve import model_revision
+# Import torch (via sentence-transformers) before FAISS: the reverse order segfaults
+# on macOS when both bundle their own OpenMP runtime.
+from sentence_transformers import SentenceTransformer
 import faiss
 import numpy as np
-from sentence_transformers import SentenceTransformer
 
 
 def read_jsonl(path):

@@ -53,6 +53,86 @@ lowest mean rerank rate. One shared (A, G) for both benchmarks. The frozen
 policy file is hashed into every held-out score file, and held-out scoring
 refuses to start without it.
 
+## Frozen policies (train only, committed before any held-out scoring)
+
+| Policy file | Gate | Train rerank rate | Train nDCG@10 (RRF → always → gate) |
+|---|---|---|---|
+| `adaptive-policy.json` (primary, shared) | agreement < 0.1 **or** gap < 0.002335 | SciFact 0.868, QASPER 0.838 | SciFact .7057 → .7075 → .7103; QASPER .1295 → .1509 → .1490 |
+| `adaptive-policy-per-benchmark-scifact.json` | agreement < 0.1 | 0.070 | .7057 → .7075 → .7086 |
+| `adaptive-policy-per-benchmark-qasper.json` | gap < 0.003150 | 0.800 | .1295 → .1509 → .1501 |
+
+The per-benchmark variant was added after inspecting the train sweep, still before
+any held-out cross-encoder scores existed (commit `9c7f132`).
+
+## Held-out results (QASPER dev 646 eligible / 1,005; SciFact test 300)
+
+nDCG@10 (R@10, MRR@10 in `heldout-summary.json`). Rate = fraction of queries
+sent to the cross-encoder.
+
+| System | SciFact rate | SciFact nDCG@10 | QASPER rate | QASPER nDCG@10 |
+|---|---:|---:|---:|---:|
+| BM25 | – | 0.6411 | – | 0.1234 |
+| Dense (BGE-M3) | – | 0.6373 | – | 0.1507 |
+| RRF | 0 | 0.6744 | 0 | 0.1768 |
+| Always-rerank | 1 | 0.6898 | 1 | 0.1997 |
+| Adaptive (shared, primary) | 0.833 | **0.6984** | 0.830 | 0.1971 |
+| Adaptive (per-benchmark) | 0.067 | 0.6816 | 0.833 | **0.2008** |
+
+Paired bootstrap (10,000 draws, `heldout-bootstrap.json`), nDCG@10 difference
+with 95 % CI:
+
+- QASPER: always − RRF +0.023 [0.009, 0.037]; adaptive − RRF +0.020 [0.007, 0.034];
+  adaptive − always −0.003 [−0.007, 0.002] (not significant).
+- SciFact: always − RRF +0.016 [−0.010, 0.042] (not significant);
+  adaptive − always **+0.009 [0.001, 0.017]**; per-benchmark − RRF +0.007 [0.0002, 0.017].
+
+Verification (`verify_rerank_runs.py`): for both benchmarks and both gates there
+are 0 errors: rerank-all = always, skip-all = RRF, decisions match the frozen
+gate, adaptive = always/RRF per decision, the pool equals the RRF pool, and the
+live run matches the cached simulation (0 ranking and 0 decision mismatches).
+
+## Analysis highlights
+
+- Signals behave oppositely on the two benchmarks. SciFact train: agreement < 0.1
+  gains +0.042 nDCG@10 from reranking, agreement ≥ 0.7 loses 0.034. QASPER:
+  agreement-only gates are below a random gate.
+- Pool coverage explains it: 325/646 QASPER held-out questions (50 %) have no gold
+  paragraph in the 50-chunk pool (SciFact 25/300). With agreement < 0.1 only 24 %
+  have gold in the pool, vs 92 % at agreement ≥ 0.5. The shared gate still spends
+  264 of its 834 QASPER calls on no-gold questions.
+- SciFact: of the 50 queries the shared gate skipped, reranking would have helped
+  3 and hurt 9 — why adaptive beats always-rerank there.
+- The per-benchmark SciFact gate kept 90 % of the gain on train but only 47 % on
+  test: thresholds selected from a 7 % tail overfit.
+
+## Latency (same machine, `end-to-end-*.json`)
+
+Apple M5 (MPS, one FAISS thread), every stage of every system timed per query in
+one warm process, 3 full trials (median of per-trial statistics; nearest-rank).
+Indexes were rebuilt on this machine (`*-m5`): BM25 is byte-identical to Member 2's;
+fp16 dense vectors differ slightly by device (50-chunk pool identical for 261/300
+SciFact and 886/1,005 QASPER queries), so quality numbers come from the evaluated runs.
+
+| System (mean / p95 ms) | SciFact test | QASPER dev |
+|---|---:|---:|
+| BM25 | 2.6 / 4.8 | 2.7 / 4.8 |
+| Dense | 16.5 / 17.6 | 14.8 / 16.5 |
+| RRF | 19.1 / 22.1 | 17.5 / 21.1 |
+| Always-rerank | 188.5 / 217.7 | 112.2 / 137.1 |
+| Adaptive (shared) | 161.7 / 216.4 | 96.2 / 135.8 |
+| Adaptive (per-benchmark) | 30.4 / 175.0 | 97.0 / 135.8 |
+
+Cross-encoder stage: 169 ms (SciFact) / 95 ms (QASPER) per reranked query; gate < 0.01 ms.
+Member 2's retrieval timings were measured on an M1 and are not comparable to these.
+
+## Dense validation
+
+The hardened `dense_retrieve.py` was run with the real model on the milestone
+QASPER train fp32 index (`dense-validation.json`): all 2,593 rankings and scores
+are identical to the original milestone run. Rebuilding indexes on the M5 also
+surfaced a crash: importing FAISS before torch segfaults on macOS (duplicate
+OpenMP runtimes); both dense scripts now import sentence-transformers first.
+
 ## Reproducing
 
 1. Extract `handoff/member2-retrieval-v1.zip` (SHA-256 `b71bb488…aeb`) and copy
@@ -75,6 +155,8 @@ refuses to start without it.
 | Trade-off figure | `scripts/plot_rerank_tradeoff.py` | `train-tradeoff.pdf` |
 | Correctness checks | `scripts/verify_rerank_runs.py`, `tests/test_member3_rerank.py` | `heldout-summary.json` → `verification` |
 | Five-system held-out table | `scripts/summarize_member3_heldout.py` | `heldout-summary.json`, `heldout-per-query.jsonl.gz` |
+| Significance of differences | `scripts/bootstrap_rerank.py` | `heldout-bootstrap.json` |
+| Same-machine latency, all systems | `scripts/benchmark_end_to_end.py` | `end-to-end-scifact-test.json`, `end-to-end-qasper-dev.json` |
 
 ## Attribution
 
@@ -86,7 +168,8 @@ refuses to start without it.
   `tune_rerank_policy.py`, and produced all runs reported here.
 - New files by Member 3: `rerank_analysis.py`, `analyze_rerank_dev.py`,
   `verify_rerank_runs.py`, `summarize_member3_heldout.py`,
-  `plot_rerank_tradeoff.py`, `run_member3_rerank.sh`,
+  `plot_rerank_tradeoff.py`, `bootstrap_rerank.py`, `benchmark_end_to_end.py`,
+  `run_member3_rerank.sh`,
   `tests/test_dense_retrieve.py`, `tests/test_member3_rerank.py`.
 - Reused libraries/models: sentence-transformers (`CrossEncoder`,
   `SentenceTransformer`), FAISS, `BAAI/bge-m3`,

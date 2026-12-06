@@ -14,6 +14,7 @@ import matplotlib.pyplot as plt
 
 COLORS = {'both': '#257de0', 'agreement': '#f47230', 'gap': '#00b894'}  # categorical slots 1-3
 INK, MUTED = '#222222', '#8a8a8a'
+NAMES = {'scifact': 'SciFact', 'qasper': 'QASPER'}
 
 
 def envelope(points):
@@ -23,6 +24,9 @@ def envelope(points):
         if value > best:
             best = value
             out.append((rate, value))
+    last_rate = max(rate for rate, _ in points)
+    if out[-1][0] < last_rate:
+        out.append((last_rate, best))  # extend the step to the largest rate in the family
     return out
 
 
@@ -30,6 +34,8 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--analysis', type=Path, required=True)
     p.add_argument('--policy', type=Path, required=True)
+    p.add_argument('--extra-policy', type=Path, action='append', default=[],
+                   help='Per-benchmark frozen policies, drawn as hollow stars')
     p.add_argument('--output', type=Path, required=True)
     a = p.parse_args()
     analysis = json.loads(a.analysis.read_text())
@@ -52,22 +58,27 @@ def main():
         ax.plot([r['rerank_rate'] for r in refs], [r['random']['ndcg'] for r in refs], '-', color=MUTED, lw=1,
                 label='random gate')
         summary = analysis['datasets'][dataset]
-        ax.plot(0, summary['rrf']['ndcg'], 'o', ms=7, color=INK, mec='white', mew=1.5, zorder=5)
-        ax.annotate('RRF', (0, summary['rrf']['ndcg']), xytext=(5, -10), textcoords='offset points', color=INK)
-        ax.plot(1, summary['always']['ndcg'], 's', ms=7, color=INK, mec='white', mew=1.5, zorder=5)
-        ax.annotate('always', (1, summary['always']['ndcg']), xytext=(-30, 6), textcoords='offset points', color=INK)
+        ax.plot(0, summary['rrf']['ndcg'], 'o', ms=7, color=INK, mec='white', mew=1.5, zorder=5, ls='none', label='RRF')
+        ax.plot(1, summary['always']['ndcg'], 's', ms=7, color=INK, mec='white', mew=1.5, zorder=5, ls='none',
+                label='always-rerank')
         chosen = policy['training_results'][dataset]
-        ax.plot(chosen['rerank_rate'], chosen['ndcg'], '*', ms=12, color=COLORS['both'], mec='white', mew=1, zorder=6)
-        ax.annotate('frozen policy', (chosen['rerank_rate'], chosen['ndcg']), xytext=(6, 4),
-                    textcoords='offset points', color=INK)
-        ax.set_title(f"{dataset.capitalize()} train (n={summary['eligible_queries']})", color=INK)
+        ax.plot(chosen['rerank_rate'], chosen['ndcg'], '*', ms=12, color=COLORS['both'], mec='white', mew=1, zorder=6,
+                ls='none', label='frozen gate (shared)')
+        for extra in a.extra_policy:
+            other = json.loads(extra.read_text())
+            if dataset in other['training_results']:
+                pt = other['training_results'][dataset]
+                ax.plot(pt['rerank_rate'], pt['ndcg'], '*', ms=12, mfc='white', mec=COLORS['both'], mew=1.5, zorder=6,
+                        ls='none', label='frozen gate (per-benchmark)')
+        ax.set_title(f"{NAMES.get(dataset, dataset)} train (n={summary['eligible_queries']})", color=INK)
         ax.set_xlabel('fraction of queries reranked')
         ax.set_xlim(-0.03, 1.05)
         ax.grid(True, color='#e6e6e6', lw=0.6)
         ax.spines[['top', 'right']].set_visible(False)
     axes[0].set_ylabel('nDCG@10')
-    axes[0].legend(frameon=False, loc='lower right', fontsize=7)
-    fig.tight_layout()
+    handles, labels_ = axes[0].get_legend_handles_labels()
+    fig.legend(handles, labels_, frameon=False, loc='lower center', ncol=4, fontsize=7, bbox_to_anchor=(0.5, -0.04))
+    fig.tight_layout(rect=(0, 0.12, 1, 1))
     a.output.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(a.output, bbox_inches='tight')
     fig.savefig(a.output.with_suffix('.png'), dpi=200, bbox_inches='tight')

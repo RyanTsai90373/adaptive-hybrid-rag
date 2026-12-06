@@ -90,10 +90,14 @@ def validate_neighbors(scores, rows, top_k, count):
 
 
 def model_revision(model):
+    """Resolved Hugging Face commit of the loaded weights, if the libraries expose it."""
     try:
-        return model[0].auto_model.config._commit_hash
+        commit = getattr(model[0].auto_model.config, "_commit_hash", None)
     except (AttributeError, IndexError, TypeError):
-        return None
+        commit = None
+    if not commit:  # transformers 5 no longer sets _commit_hash; sentence-transformers keeps it here
+        commit = getattr(getattr(model, "model_card_data", None), "base_model_revision", None)
+    return commit
 
 
 def main():
@@ -110,8 +114,10 @@ def main():
     if args.output.exists() or manifest_path.exists():
         parser.error("Run outputs already exist; choose a new output path")
 
-    import faiss
+    # Import torch (via sentence-transformers) before FAISS: the reverse order can segfault
+    # on macOS when both bundle their own OpenMP runtime.
     from sentence_transformers import SentenceTransformer
+    import faiss
 
     index_manifest_path = args.index_dir / "dense_index_manifest.json"
     index_manifest = json.loads(index_manifest_path.read_text(encoding="utf-8"))
@@ -132,7 +138,7 @@ def main():
     dtype = index_manifest.get("model_dtype", "float32")
     model = SentenceTransformer(index_manifest["model"], device=args.device, revision=args.revision,
                                 model_kwargs={"dtype": dtype})
-    dimension = model.get_sentence_embedding_dimension()
+    dimension = model.get_embedding_dimension() if hasattr(model, "get_embedding_dimension") else model.get_sentence_embedding_dimension()
     if dimension != index.d:
         parser.error(f"model embedding dimension {dimension} != index dimension {index.d}")
     try:

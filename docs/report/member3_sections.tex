@@ -1,0 +1,231 @@
+% Member 3 (Siang-Yu Cheng) contribution to the final report.
+% Paste into the shared acmart sigconf report. Numbers come from
+% results/member3-rerank-v1/{dev-analysis,adaptive-policy*,heldout-summary}.json.
+% Needs \usepackage{booktabs} (already in the milestone preamble) and \usepackage{multirow};
+% acmart already loads graphicx (\rotatebox, \includegraphics).
+
+%=====================================================================
+\subsection{Dense Retrieval}\label{sec:dense}
+%=====================================================================
+Dense retrieval embeds every chunk with \texttt{BAAI/bge-m3}
+(1024 dimensions, 8{,}192-token input limit) and stores the L2-normalized
+vectors in a FAISS \texttt{IndexFlatIP}, so inner product equals cosine
+similarity and search is exact. We chose \texttt{bge-m3} over the
+\texttt{all-MiniLM-L6-v2} encoder in our proposal because MiniLM's 512-token
+limit would silently truncate the longest QASPER chunks (about 1{,}100 tokens),
+making the dense baseline unfair rather than merely weak; the index builder now
+refuses to run if any chunk exceeds the model limit. Queries are encoded one at
+a time after a warm-up query. The held-out indexes use float16 weights on Apple
+MPS (Section~\ref{sec:env}).
+
+For the final runs we hardened the retriever so that it fails loudly rather than
+writing plausible but wrong output: it validates all queries (unique IDs,
+nonempty text) and the index (vector count equals ID count, $1 \le k \le$ index
+size) before writing anything; rejects FAISS's $-1$ sentinel, duplicate and
+non-finite neighbors, which previously caused the last chunk to be emitted as a
+fake neighbor whenever $k$ exceeded the index size; refuses queries the encoder
+would truncate; checks that the model and index dimensions agree; and records
+the resolved model revision, precision and library versions in each run
+manifest. Each failure mode has a regression test.
+
+%=====================================================================
+\subsection{Cross-Encoder Reranking and the Adaptive Gate}\label{sec:adaptive}
+%=====================================================================
+\paragraph{Reranker.} The reranker is \texttt{cross-encoder/ms-marco-MiniLM-L6-v2}
+(pinned revision \texttt{233902d}), which reads each (question, chunk) pair
+jointly, truncated to 512 tokens, and outputs a relevance score. It scores the
+first 50 chunks of the RRF ranking (the candidate pool), batch size 16. The 50
+chunks are re-sorted by cross-encoder score, ties keeping RRF order, and RRF
+ranks 51--100 follow unchanged, so reranking can reorder the pool but never
+change which evidence is in it. \emph{Always-rerank} applies this to every query.
+
+\paragraph{Confidence signals.} The adaptive gate decides per query, before any
+cross-encoder work, whether the fused ranking is trustworthy. It uses two signals
+that come for free from the retrieval stage:
+\begin{itemize}
+\item \textbf{Agreement} $a = |T^{\text{BM25}}_{10} \cap T^{\text{dense}}_{10}| / 10$,
+the overlap of the two retrievers' top-10 chunks (BM25 padding rows removed).
+Low agreement means the lexical and semantic views disagree.
+\item \textbf{Score gap} $g = s^{\text{RRF}}_1 - s^{\text{RRF}}_2$, the separation
+between the top two fused scores. A small gap means fusion has no clear winner.
+\end{itemize}
+The gate reranks when either signal reports low confidence and otherwise returns
+the RRF ranking unchanged, skipping the cross-encoder entirely:
+
+\begin{verbatim}
+a, g = agreement(bm25[:10], dense[:10]), rrf[0].s - rrf[1].s
+if a < A or g < G:                       # low confidence
+    return sort_by_cross_encoder(rrf[:50]) + rrf[50:]
+return rrf                               # confident: skip
+\end{verbatim}
+
+\paragraph{Threshold selection.} Thresholds $(A, G)$ are chosen on the
+\emph{train} splits only and frozen before any held-out question is scored; the
+held-out scoring script refuses to run without a frozen policy file and records
+its hash. We fixed the selection rule before inspecting the sweep: on each
+benchmark the gate must retain at least 90\% of always-rerank's nDCG@10 gain over
+RRF (or be no worse than always-rerank where reranking does not help), and among
+such gates we take the one with the lowest mean rerank rate. The sweep covers 12
+agreement thresholds $\times$ 21 gap quantiles. Our primary policy shares one
+$(A, G)$ across both benchmarks. After seeing that the two benchmarks respond to
+the signals in opposite directions (Section~\ref{sec:rerank-analysis}), we also
+froze a \emph{per-benchmark} variant with the same rule, still on train only and
+before any held-out scoring; we report it as a secondary result.
+
+\paragraph{Validation.} Independent checks confirm that a rerank-all gate
+reproduces always-rerank and a skip-all gate reproduces RRF exactly, that every
+adaptive ranking equals always-rerank or RRF according to its logged decision,
+that every logged decision matches the frozen gate, and that the live adaptive
+run (which only invokes the cross-encoder on gated queries) produces the same
+rankings as the cached-score simulation.
+
+% ---- Results / analysis paragraphs: filled in from heldout-summary.json ----
+
+%=====================================================================
+\subsection{Reranking and Adaptive Gate Results}\label{sec:rerank-results}
+%=====================================================================
+% Source: results/member3-rerank-v1/heldout-summary.json, heldout-bootstrap.json
+% Held-out: SciFact test (300 queries), QASPER dev (646 eligible of 1,005).
+\begin{table}[t]
+\centering\small
+\caption{Held-out retrieval quality. Rate = fraction of queries sent to the
+cross-encoder. Thresholds were frozen on train. $^\dagger$95\% paired-bootstrap
+interval of the difference to always-rerank excludes zero.}
+\label{tab:rerank}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+ & System & Rate & R@10 & MRR@10 & nDCG@10 \\
+\midrule
+\multirow{4}{*}{\rotatebox{90}{SciFact}}
+ & RRF                         & 0    & .795 & .643 & .674 \\
+ & Always-rerank               & 1    & .813 & .658 & .690 \\
+ & Adaptive (shared)           & .833 & .813 & .670 & .698$^\dagger$ \\
+ & Adaptive (per-benchmark)    & .067 & .802 & .651 & .682 \\
+\midrule
+\multirow{4}{*}{\rotatebox{90}{QASPER}}
+ & RRF                         & 0    & .283 & .166 & .177 \\
+ & Always-rerank               & 1    & .299 & .197 & .200 \\
+ & Adaptive (shared)           & .830 & .296 & .193 & .197 \\
+ & Adaptive (per-benchmark)    & .833 & .300 & .196 & .201 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:rerank} compares the two adaptive gates with RRF and
+always-rerank on the held-out splits. On QASPER, reranking the 50-chunk pool
+improves nDCG@10 over RRF by $+0.023$ (95\% CI $[0.009, 0.037]$), and the shared
+gate keeps 89\% of that gain ($+0.020$, CI $[0.007, 0.034]$) while sending 17\%
+fewer queries to the cross-encoder; the difference to always-rerank is not
+significant ($-0.003$, CI $[-0.007, 0.002]$). On SciFact, always-rerank's gain
+over RRF is not significant at $n = 300$ ($+0.016$, CI $[-0.010, 0.042]$), but the
+shared gate is \emph{better} than always-rerank ($+0.009$, CI $[0.001, 0.017]$):
+of the 50 queries it skipped, reranking would have helped 3 and hurt 9. The
+per-benchmark gate reranks only 6.7\% of SciFact queries and still beats RRF
+($+0.007$, CI $[0.0002, 0.017]$), but it retains only 47\% of always-rerank's gain
+rather than the 90\% it achieved on train, a sign that thresholds picked from a
+small low-agreement tail overfit.
+
+\paragraph{Latency.} Table~\ref{tab:latency} measures every stage of every
+system per query in one warm process on one machine (Apple M5, MPS, one FAISS
+thread, three full trials; the median of the per-trial statistics is shown and
+trial means differ by at most 5\%). The cross-encoder dominates: scoring the
+50-chunk pool costs 169~ms per SciFact query and 95~ms per QASPER query (SciFact
+abstracts are longer), against 17--19~ms for the entire hybrid retrieval stage,
+and the gate itself costs under 0.01~ms. Always-rerank is therefore 6--10$\times$
+slower than RRF. The shared gate cuts mean latency by 14\% on both benchmarks but
+leaves p95 unchanged, because over 80\% of queries still pay for the
+cross-encoder. The per-benchmark SciFact gate cuts mean latency by 84\%
+(188.5 to 30.4~ms) and its median query costs the same as RRF. To isolate the
+timing from index rebuilds, these runs re-create the indexes on the timing
+machine; the BM25 index is byte-identical to the evaluated one, while float16
+dense vectors differ slightly by device (the 50-chunk pool is identical for
+87\% of SciFact and 88\% of QASPER queries), so quality figures come from
+Table~\ref{tab:rerank}.
+
+\begin{table}[t]
+\centering\small
+\caption{Per-query retrieval latency in ms (mean / p95), Apple M5. Adaptive
+latency includes the gate and, when it fires, the cross-encoder.}
+\label{tab:latency}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+System & SciFact test & QASPER dev \\
+\midrule
+BM25 & 2.6 / 4.8 & 2.7 / 4.8 \\
+Dense (BGE-M3) & 16.5 / 17.6 & 14.8 / 16.5 \\
+RRF (BM25 + dense + fusion) & 19.1 / 22.1 & 17.5 / 21.1 \\
+Always-rerank & 188.5 / 217.7 & 112.2 / 137.1 \\
+Adaptive (shared) & 161.7 / 216.4 & 96.2 / 135.8 \\
+Adaptive (per-benchmark) & 30.4 / 175.0 & 97.0 / 135.8 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{When Do the Confidence Signals Work?}\label{sec:rerank-analysis}
+Figure~\ref{fig:tradeoff} shows the train trade-off between rerank rate and
+nDCG@10 for gates using both signals, agreement only, and gap only, against a
+random gate with the same rate. The two benchmarks behave in opposite ways.
+On SciFact, low agreement marks exactly the queries that benefit: on train, the
+57 queries with agreement $< 0.1$ gain $+0.042$ nDCG@10 from reranking, while
+the 53 with agreement $\ge 0.7$ \emph{lose} $0.034$, because when BM25 and dense
+retrieval already agree, the MS~MARCO cross-encoder mostly reshuffles a correct
+ranking. Agreement alone reaches nDCG@10 0.718 at a 21\% rerank rate, above
+always-rerank (0.708). On QASPER the relation is reversed: agreement-only gates
+fall \emph{below} the random gate, and gap-based gates beat it by only
+0.002--0.005 nDCG@10.
+
+The cause is pool coverage. Reranking can only reorder the 50 fused chunks, and
+on QASPER held-out 325 of 646 questions (50\%) have no gold paragraph in that
+pool (SciFact: 25 of 300). Low agreement on QASPER mostly signals a
+\emph{retrieval failure}, not an ambiguous ranking: among questions with
+agreement $< 0.1$ only 24\% have gold evidence in the pool, versus 92\% at
+agreement $\ge 0.5$. The shared gate therefore still spends 264 of its 834
+QASPER cross-encoder calls on questions where no reordering can help. A
+low-confidence score conflates ``the ranking is uncertain'' (reranking helps)
+with ``the evidence was never retrieved'' (nothing downstream helps); separating
+the two, for example by also predicting pool coverage, is the main improvement
+our analysis suggests.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/train-tradeoff.pdf}
+\caption{Train-split trade-off between the fraction of queries reranked and
+nDCG@10. Lines are the best gate of each family at or below a given rate; gray is
+a random gate. Stars mark the frozen gates.}
+\label{fig:tradeoff}
+\end{figure}
+
+\paragraph{Limitations.} Thresholds are selected in-sample on train without
+cross-validation, and the gains are small relative to their confidence
+intervals on SciFact's 300 queries. The per-benchmark gate was added after
+inspecting the train sweep (but before any held-out scoring). The candidate
+pool is fixed at 50 fused chunks, which caps what any reranker can recover on
+QASPER. The cross-encoder is an MS~MARCO web-search model not adapted to
+scientific text, and our timing is measured on a single Apple M5 laptop.
+
+%=====================================================================
+% Lessons learned (Member 3 contribution; merge into the shared section)
+%=====================================================================
+\paragraph{Design evolution and failed attempts (dense, reranking).}
+(1) Our proposal's dense encoder, \texttt{all-MiniLM-L6-v2}, would have
+truncated long QASPER chunks; switching to \texttt{bge-m3} was the first of
+several fixes that came from checking assumptions rather than metrics.
+(2) The original adaptive hypothesis, ``rerank when the retrievers disagree,''
+holds on SciFact but fails on QASPER, where disagreement mostly signals that the
+evidence was never retrieved; a single shared threshold therefore reranks over
+80\% of queries and saves only 14\% latency. (3) Per-benchmark thresholds
+picked from a small low-agreement tail looked excellent on train (90\% of the
+gain at a 7\% rerank rate) but kept only 47\% of it on test: with few tuning
+queries, a rule that minimizes cost overfits. (4) Engineering failures we hit
+while rebuilding on a new machine were silent or catastrophic rather than
+gradual: FAISS returned $-1$ neighbors that became fake results, and importing
+FAISS before PyTorch, or running multithreaded FAISS next to PyTorch, crashed
+the process on macOS.
+
+\paragraph{Key takeaways.} A cheap confidence gate can beat always-rerank in
+quality, not just cost, when the reranker sometimes damages good rankings
+(SciFact). Pool coverage, not ranking, is the bottleneck on QASPER, so the
+right next signal predicts whether evidence is in the pool at all. Fixing the
+selection rule and freezing thresholds before held-out scoring, and checking
+that rerank-all and skip-all reproduce the baselines exactly, made these
+conclusions trustworthy even where the effects are small.

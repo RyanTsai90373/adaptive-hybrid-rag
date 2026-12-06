@@ -1,0 +1,255 @@
+{
+  "method": "paired bootstrap over eligible queries, 10000 draws, seed 0, 95% percentile interval",
+  "datasets": {
+    "qasper": {
+      "queries": 646,
+      "differences": {
+        "nDCG@10: always - rrf": {
+          "mean_diff": 0.0229513779994714,
+          "ci95": [
+            0.008568035685086892,
+            0.03730472310873697
+          ],
+          "excludes_zero": true
+        },
+        "nDCG@10: adaptive - rrf": {
+          "mean_diff": 0.020344802043758478,
+          "ci95": [
+            0.006661920302103128,
+            0.03394211757436234
+          ],
+          "excludes_zero": true
+        },
+        "nDCG@10: adaptive - always": {
+          "mean_diff": -0.0026065759557129253,
+          "ci95": [
+            -0.007283076175343396,
+            0.0017977289165834309
+          ],
+          "excludes_zero": false
+        },
+        "nDCG@10: adaptive_pb - rrf": {
+          "mean_diff": 0.024003566472025995,
+          "ci95": [
+            0.010298383677780402,
+            0.03769377144823819
+          ],
+          "excludes_zero": true
+        },
+        "nDCG@10: adaptive_pb - always": {
+          "mean_diff": 0.0010521884725545891,
+          "ci95": [
+            -0.0029059439797517205,
+            0.005935788075441935
+          ],
+          "excludes_zero": false
+        },
+        "MRR@10: always - rrf": {
+          "mean_diff": 0.03071772568676592,
+          "ci95": [
+            0.011789277114354527,
+            0.04939984765836158
+          ],
+          "excludes_zero": true
+        },
+        "MRR@10: adaptive - rrf": {
+          "mean_diff": 0.026436802791291947,
+          "ci95": [
+            0.008800801022163249,
+            0.043677822005995376
+          ],
+          "excludes_zero": true
+        },
+        "MRR@10: adaptive - always": {
+          "mean_diff": -0.00428092289547398,
+          "ci95": [
+            -0.011197724703916652,
+            0.001986584107327142
+          ],
+          "excludes_zero": false
+        },
+        "MRR@10: adaptive_pb - rrf": {
+          "mean_diff": 0.02988537520271267,
+          "ci95": [
+            0.012012261044768779,
+            0.04775234655265613
+          ],
+          "excludes_zero": true
+        },
+        "MRR@10: adaptive_pb - always": {
+          "mean_diff": -0.0008323504840532707,
+          "ci95": [
+            -0.006005209101184334,
+            0.004684505381099809
+          ],
+          "excludes_zero": false
+        },
+        "Recall@10: always - rrf": {
+          "mean_diff": 0.015479876160990712,
+          "ci95": [
+            -0.0024509803921568623,
+            0.03343653250773993
+          ],
+          "excludes_zero": false
+        },
+        "Recall@10: adaptive - rrf": {
+          "mean_diff": 0.012590299277605778,
+          "ci95": [
+            -0.004798761609907122,
+            0.029876160990712063
+          ],
+          "excludes_zero": false
+        },
+        "Recall@10: adaptive - always": {
+          "mean_diff": -0.0028895768833849325,
+          "ci95": [
+            -0.00784313725490196,
+            0.0022703818369453044
+          ],
+          "excludes_zero": false
+        },
+        "Recall@10: adaptive_pb - rrf": {
+          "mean_diff": 0.017234262125902993,
+          "ci95": [
+            0.0003611971104231153,
+            0.03413312693498451
+          ],
+          "excludes_zero": true
+        },
+        "Recall@10: adaptive_pb - always": {
+          "mean_diff": 0.0017543859649122807,
+          "ci95": [
+            -0.004024767801857585,
+            0.008513931888544891
+          ],
+          "excludes_zero": false
+        }
+      }
+    },
+    "scifact": {
+      "queries": 300,
+      "differences": {
+        "nDCG@10: always - rrf": {
+          "mean_diff": 0.015465417976630882,
+          "ci95": [
+            -0.010336105165355734,
+            0.041692379623004885
+          ],
+          "excludes_zero": false
+        },
+        "nDCG@10: adaptive - rrf": {
+          "mean_diff": 0.024043218346489172,
+          "ci95": [
+            -0.0007603939246920126,
+            0.048740089865388754
+          ],
+          "excludes_zero": false
+        },
+        "nDCG@10: adaptive - always": {
+          "mean_diff": 0.008577800369858299,
+          "ci95": [
+            0.0011260142115501626,
+            0.017186296852898325
+          ],
+          "excludes_zero": true
+        },
+        "nDCG@10: adaptive_pb - rrf": {
+          "mean_diff": 0.007192868186524993,
+          "ci95": [
+            0.00015472963759752248,
+            0.016866908250136148
+          ],
+          "excludes_zero": true
+        },
+        "nDCG@10: adaptive_pb - always": {
+          "mean_diff": -0.008272549790105896,
+          "ci95": [
+            -0.03262904696865141,
+            0.01601464961523737
+          ],
+          "excludes_zero": false
+        },
+        "MRR@10: always - rrf": {
+          "mean_diff": 0.014924603174603167,
+          "ci95": [
+            -0.016465608465608465,
+            0.04715079365079367
+          ],
+          "excludes_zero": false
+        },
+        "MRR@10: adaptive - rrf": {
+          "mean_diff": 0.02637830687830687,
+          "ci95": [
+            -0.003656084656084658,
+            0.056841269841269845
+          ],
+          "excludes_zero": false
+        },
+        "MRR@10: adaptive - always": {
+          "mean_diff": 0.011453703703703704,
+          "ci95": [
+            0.002444444444444445,
+            0.022138888888888892
+          ],
+          "excludes_zero": true
+        },
+        "MRR@10: adaptive_pb - rrf": {
+          "mean_diff": 0.00723015873015873,
+          "ci95": [
+            -0.00021428571428571436,
+            0.017198412698412695
+          ],
+          "excludes_zero": false
+        },
+        "MRR@10: adaptive_pb - always": {
+          "mean_diff": -0.007694444444444446,
+          "ci95": [
+            -0.03828835978835979,
+            0.021878306878306886
+          ],
+          "excludes_zero": false
+        },
+        "Recall@10: always - rrf": {
+          "mean_diff": 0.017611111111111112,
+          "ci95": [
+            -0.007666666666666669,
+            0.04388888888888889
+          ],
+          "excludes_zero": false
+        },
+        "Recall@10: adaptive - rrf": {
+          "mean_diff": 0.017611111111111112,
+          "ci95": [
+            -0.006666666666666667,
+            0.042888888888888886
+          ],
+          "excludes_zero": false
+        },
+        "Recall@10: adaptive - always": {
+          "mean_diff": 0.0,
+          "ci95": [
+            -0.006666666666666667,
+            0.008333333333333333
+          ],
+          "excludes_zero": false
+        },
+        "Recall@10: adaptive_pb - rrf": {
+          "mean_diff": 0.006666666666666667,
+          "ci95": [
+            0.0,
+            0.016666666666666666
+          ],
+          "excludes_zero": false
+        },
+        "Recall@10: adaptive_pb - always": {
+          "mean_diff": -0.010944444444444444,
+          "ci95": [
+            -0.03527777777777778,
+            0.012944444444444444
+          ],
+          "excludes_zero": false
+        }
+      }
+    }
+  }
+}
