@@ -4,6 +4,7 @@ import json
 import time
 from pathlib import Path
 
+from dense_retrieve import model_revision
 import faiss
 import numpy as np
 from sentence_transformers import SentenceTransformer
@@ -48,7 +49,7 @@ def build_index(corpus_path, model, batch_size):
         texts.clear()
     for chunk in read_jsonl(corpus_path):
         chunk_id, text = chunk['chunk_id'], chunk['text']
-        if not isinstance(chunk_id, str) or not chunk_id or chunk_id in seen or not isinstance(text, str):
+        if not isinstance(chunk_id, str) or not chunk_id or chunk_id in seen or not isinstance(text, str) or not text.strip():
             raise ValueError('invalid or duplicate corpus chunk')
         token_count = len(model.tokenizer(text, truncation=False)['input_ids'])
         if token_count > model.max_seq_length:
@@ -76,6 +77,7 @@ def main():
     parser.add_argument("--device", help="Default: sentence-transformers' automatic choice")
     parser.add_argument("--model-dtype", choices=["float32", "float16"], default="float32",
                         help="float16 reduces model memory but may change rankings")
+    parser.add_argument("--revision", help="Pin the Hugging Face model revision (commit hash)")
     args = parser.parse_args()
     if args.batch_size < 1:
         parser.error('batch-size must be positive')
@@ -90,7 +92,7 @@ def main():
     corpus_hash = sha256(corpus_path)
     if corpus_hash != manifest["output_sha256"]["corpus.jsonl"]:
         parser.error("corpus.jsonl differs from the preprocessing manifest")
-    model = SentenceTransformer(args.model, device=args.device,
+    model = SentenceTransformer(args.model, device=args.device, revision=args.revision,
                                 model_kwargs={"dtype": args.model_dtype})
     try:
         index, chunk_ids, max_tokens, encode_seconds = build_index(corpus_path, model, args.batch_size)
@@ -108,6 +110,7 @@ def main():
         "counts": {"chunks": len(chunk_ids)}, "encode_seconds": round(encode_seconds, 1),
         "batch_size": args.batch_size,
         "model_dtype": args.model_dtype,
+        "model_revision": model_revision(model),
         "output_sha256": {name: sha256(paths[name]) for name in ("index.faiss", "chunk_ids.json")},
     }
     paths["dense_index_manifest.json"].write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")

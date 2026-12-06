@@ -36,7 +36,9 @@ def main():
     policy = json.loads(a.policy.read_text()) if a.policy else None
     if policy and (policy.get('status') != 'frozen' or policy.get('candidate_depth') != source['candidate_depth'] or policy.get('agreement_depth') != source['agreement_depth'] or policy.get('model') != source['model'] or policy.get('model_revision') != source['model_revision']):
         p.error('policy must be frozen with matching depths')
-    if source['phase'] == 'heldout' and policy and source['input_sha256'].get('policy') != sha(a.policy):
+    if policy and policy.get('benchmark', source['dataset']) != source['dataset']:
+        p.error('policy was tuned for another benchmark')
+    if source['phase'] == 'heldout' and policy and sha(a.policy) not in (source['input_sha256'].get('policy') or []):
         p.error('held-out scores were produced with a different policy')
     a.output.parent.mkdir(parents=True, exist_ok=True)
     decisions = a.output.with_suffix('.decisions.jsonl')

@@ -1,0 +1,41 @@
+{
+  "status": "frozen",
+  "tuning_split": "train only",
+  "selection_rule": "lowest mean rerank rate s.t. each benchmark keeps >= 90% of always-rerank nDCG@10 gain over RRF; thresholds for qasper only",
+  "gate": "rerank if agreement < agreement_threshold or gap < gap_threshold",
+  "agreement_threshold": 0.0,
+  "gap_threshold": 0.0031504132508891926,
+  "retain": 0.9,
+  "metric": "nDCG@10",
+  "candidate_depth": 50,
+  "agreement_depth": 10,
+  "model": "cross-encoder/ms-marco-MiniLM-L6-v2",
+  "model_revision": "233902d25c440f23af6f7d6e94d2946bac0bee0a",
+  "training_baselines": {
+    "qasper": {
+      "rrf_ndcg@10": 0.12947739515756307,
+      "always_ndcg@10": 0.15088006941621143
+    }
+  },
+  "training_results": {
+    "qasper": {
+      "queries": 1836,
+      "rerank_rate": 0.7995642701525054,
+      "recall": 0.22972150700908858,
+      "rr": 0.13559951758481165,
+      "ndcg": 0.15012560241592654,
+      "hit": 0.2657952069716776
+    }
+  },
+  "mean_rerank_rate": 0.7995642701525054,
+  "feasible_gates": 185,
+  "input_score_sha256": {
+    "runs/rerank-dev/qasper-train-scores.jsonl": "4f9e4e0cfbf658bdd55a1252f2e9d83313b0c90400ae6a6f7705395ab9031894"
+  },
+  "limitations": [
+    "in-sample threshold selection on train; no cross-validation",
+    "per-benchmark variant added after inspecting the train sweep (still before any held-out scoring)",
+    "held-out labels never consulted"
+  ],
+  "benchmark": "qasper"
+}

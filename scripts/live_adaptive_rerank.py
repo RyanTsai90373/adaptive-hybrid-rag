@@ -22,7 +22,7 @@ def main():
     meta=json.loads(a.scores.with_suffix('.manifest.json').read_text())
     policy=json.loads(a.policy.read_text())
     data=json.loads((a.processed_dir/'manifest.json').read_text())
-    if meta['phase']!='heldout' or meta['dataset']!=data['dataset'] or meta['split']!=data['split'] or policy.get('status')!='frozen' or meta['input_sha256'].get('policy')!=sha(a.policy) or meta['output_sha256'][a.scores.name]!=sha(a.scores) or meta['input_sha256']['corpus.jsonl']!=sha(a.processed_dir/'corpus.jsonl') or meta['input_sha256']['queries.jsonl']!=sha(a.processed_dir/'queries.jsonl'):
+    if meta['phase']!='heldout' or meta['dataset']!=data['dataset'] or meta['split']!=data['split'] or policy.get('status')!='frozen' or sha(a.policy) not in (meta['input_sha256'].get('policy') or []) or policy.get('benchmark',data['dataset'])!=data['dataset'] or meta['output_sha256'][a.scores.name]!=sha(a.scores) or meta['input_sha256']['corpus.jsonl']!=sha(a.processed_dir/'corpus.jsonl') or meta['input_sha256']['queries.jsonl']!=sha(a.processed_dir/'queries.jsonl'):
         p.error('input provenance or held-out policy mismatch')
     corpus={r['chunk_id']:r['text'] for r in records(a.processed_dir/'corpus.jsonl')}
     queries={r['query_id']:r['text'] for r in records(a.processed_dir/'queries.jsonl')}
