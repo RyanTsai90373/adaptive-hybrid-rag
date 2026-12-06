@@ -1,0 +1,395 @@
+{
+  "dataset": "qasper",
+  "split": "dev",
+  "answer_file_sha256": "99cc9a758171d3a0dc9995c3419537ae3c982b267893283e28b09c65b2c7abd3",
+  "gold_sha256": "ee3d1e966e44b2b5c3e7167fb14c6a305fed5dbe0384e16a3b30b493faa862e6",
+  "workload_count": 100,
+  "eligible": 100,
+  "successfully_scored": 92,
+  "failed_or_abstained": 8,
+  "excluded": 0,
+  "mean_f1_successes": 0.14118932017256897,
+  "mean_f1_failures_as_zero": 0.12989417455876345,
+  "failed_query_ids": [
+    "qasper:f85ca6135b101736f5c16c5b5d40895280016023",
+    "qasper:861187338c5ad445b9acddba8f2c7688785667b1",
+    "qasper:deb89bca0925657e0f91ab5daca78b9e548de2bd",
+    "qasper:55c8f7acbfd4f5cde634aaecd775b3bb32e9ffa3",
+    "qasper:dd09db5eb321083dba16c2550676e60682f9a0cd",
+    "qasper:bb2de20ee5937da7e3e6230e942bec7b6e8f61ee",
+    "qasper:f4496316ddd35ee2f0ccc6475d73a66abf87b611",
+    "qasper:477d9d3376af4d938bb01280fe48d9ae7c9cf7f7"
+  ],
+  "excluded_query_ids": [],
+  "per_query": [
+    {
+      "query_id": "qasper:7b9ca0e67e394f1674f0bcf1c53dfc2d474f8613",
+      "f1": 0.0
+    },
+    {
+      "query_id": "qasper:c74185bced810449c5f438f11ed6a578d1e359b4",
+      "f1": 0.08
+    },
+    {
+      "query_id": "qasper:e8a32460fba149003566969f92ab5dd94a8754a4",
+      "f1": 0.23529411764705882
+    },
+    {
+      "query_id": "qasper:5daeb8d4d6f3b8543ec6309a7a35523e160437eb",
+      "f1": 0.14285714285714285
+    },
+    {
+      "query_id": "qasper:584af673429c7f8621c6bf83362a37048daa0e5d",
+      "f1": 0.2916666666666667
+    },
+    {
+      "query_id": "qasper:1beb4a590fa6127a138f4ed1dd13d5d51cc96809",
+      "f1": 0.18604651162790697
+    },
+    {
+      "query_id": "qasper:1f085b9bb7bfd0d6c8cba1a9d73f08fcf2da7590",
+      "f1": 0.0
+    },
+    {
+      "query_id": "qasper:ecd5770cf8cb12cb34285e26ab834301c17c53e1",
+      "f1": 0.17073170731707318
+    },
+    {
+      "query_id": "qasper:0ab3df10f0b7203e859e9b62ffa7d6d79ffbbe50",
+      "f1": 0.0
+    },
+    {
+      "query_id": "qasper:8a7615fc6ff1de287d36ab21bf2c6a3b2914f73d",
+      "f1": 0.1
+    },
+    {
+      "query_id": "qasper:777217e025132ddc173cf33747ee590628a8f62f",
+      "f1": 0.047619047619047616
+    },
+    {
+      "query_id": "qasper:03ebb29c08375afc42a957c7b2dc1a42bed7b713",
+      "f1": 0.0
+    },
+    {
+      "query_id": "qasper:2c85865a65acd429508f50b5e4db9674813d67f2",
+      "f1": 0.11764705882352941
+    },
+    {
+      "query_id": "qasper:c9bc6f53b941863e801280343afa14248521ce43",
+      "f1": 0.25
+    },
+    {
+      "query_id": "qasper:ce2b921e4442a21555d65d8ce4ef7e3bde931dfc",
+      "f1": 0.04878048780487805
+    },
+    {
+      "query_id": "qasper:d004ca2e999940ac5c1576046e30efa3059832fa",
+      "f1": 0.17391304347826086
+    },
+    {
+      "query_id": "qasper:62ea141d0fb342dfb97c69b49d1c978665b93b3c",
+      "f1": 0.2727272727272727
+    },
+    {
+      "query_id": "qasper:6568a31241167f618ef5ede939053feaa2fb0d7e",
+      "f1": 0.0
+    },
+    {
+      "query_id": "qasper:8910ee2236a497c92324bbbc77c596dba39efe46",
+      "f1": 0.06451612903225806
+    },
+    {
+      "query_id": "qasper:4c18081ae3b676cc7831403d11bc070c10120f8e",
+      "f1": 0.1935483870967742
+    },
+    {
+      "query_id": "qasper:8a1c0ef69b6022a0642ca131a8eacb5c97016640",
+      "f1": 0.10126582278481013
+    },
+    {
+      "query_id": "qasper:29923a824c98b3ba85ced964a0e6a2af35758abe",
+      "f1": 0.11764705882352941
+    },
+    {
+      "query_id": "qasper:cfcdd73e712caf552ba44d0aa264d8dace65a589",
+      "f1": 0.09090909090909091
+    },
+    {
+      "query_id": "qasper:d3ca5f1814860a88ff30761fec3d860d35e39167",
+      "f1": 0.36363636363636365
+    },
+    {
+      "query_id": "qasper:10d450960907091f13e0be55f40bcb96f44dd074",
+      "f1": 0.0
+    },
+    {
+      "query_id": "qasper:6411622cc8b2fbedbfa468859d453596d3bd2f03",
+      "f1": 0.16666666666666666
+    },
+    {
+      "query_id": "qasper:1c997c268c68149ae6fb43d83ffcd53f0e7fe57e",
+      "f1": 0.5454545454545454
+    },
+    {
+      "query_id": "qasper:dca86fbe1d57b44986055b282a03c15ef7882e51",
+      "f1": 0.3
+    },
+    {
+      "query_id": "qasper:e48e750743aef36529fbea4328b8253dbe928b4d",
+      "f1": 0.0
+    },
+    {
+      "query_id": "qasper:d28d86524292506d4b24ae2d486725a6d57a3db3",
+      "f1": 0.56
+    },
+    {
+      "query_id": "qasper:184b0082e10ce191940c1d24785b631828a9f714",
+      "f1": 0.13953488372093023
+    },
+    {
+      "query_id": "qasper:f7a89b9cd2792f23f2cb43d50a01b8218a6fbb24",
+      "f1": 0.0
+    },
+    {
+      "query_id": "qasper:b5e4866f0685299f1d7af267bbcc4afe2aab806f",
+      "f1": 0.08
+    },
+    {
+      "query_id": "qasper:d9412dda3279729e95fcb35cbed09e61577a896e",
+      "f1": 0.11320754716981132
+    },
+    {
+      "query_id": "qasper:30eacb4595014c9c0e5ee9669103d003cfdfe1e5",
+      "f1": 0.13333333333333333
+    },
+    {
+      "query_id": "qasper:22ccee453e37536ddb0c1c1d17b0dbac04c6c607",
+      "f1": 0.058823529411764705
+    },
+    {
+      "query_id": "qasper:498c0229f831c82a5eb494cdb3547452112a66a0",
+      "f1": 0.11428571428571428
+    },
+    {
+      "query_id": "qasper:dac087e1328e65ca08f66d8b5307d6624bf3943f",
+      "f1": 0.0
+    },
+    {
+      "query_id": "qasper:899ed05c460bf2aa0aa65101cad1986d4f622652",
+      "f1": 0.9166666666666666
+    },
+    {
+      "query_id": "qasper:1ec152119cf756b16191b236c85522afeed11f59",
+      "f1": 0.3783783783783784
+    },
+    {
+      "query_id": "qasper:e1ab11885f72b4658263a60751d956ba661c1d61",
+      "f1": 0.20689655172413793
+    },
+    {
+      "query_id": "qasper:c09a92e25e6a81369fcc4ae6045491f2690ccc10",
+      "f1": 0.11940298507462686
+    },
+    {
+      "query_id": "qasper:a74190189a6ced2a2d5b781e445e36f4e527e82a",
+      "f1": 0.19047619047619047
+    },
+    {
+      "query_id": "qasper:955cbea7e5ead36fb89cd6229a97ccb3febcf8bc",
+      "f1": 0.1111111111111111
+    },
+    {
+      "query_id": "qasper:e3a2d8886f03e78ed5e138df870f48635875727e",
+      "f1": 0.25806451612903225
+    },
+    {
+      "query_id": "qasper:9bb7ae50bff91571a945c1af025ed2e67714a788",
+      "f1": 0.0
+    },
+    {
+      "query_id": "qasper:e5bc73974c79d96eee2b688e578a9de1d0eb38fd",
+      "f1": 0.23529411764705882
+    },
+    {
+      "query_id": "qasper:d3aa0449708cc861a51551b128d73e11d62207d2",
+      "f1": 0.06060606060606061
+    },
+    {
+      "query_id": "qasper:22714f6cad2d5c54c28823e7285dc85e8d6bc109",
+      "f1": 0.27450980392156865
+    },
+    {
+      "query_id": "qasper:8d074aabf4f51c8455618c5bf7689d3f62c4da1d",
+      "f1": 0.25
+    },
+    {
+      "query_id": "qasper:c497e8701060583d91bb64b9f9202d40047effc4",
+      "f1": 0.25
+    },
+    {
+      "query_id": "qasper:7b4992e2d26577246a16ac0d1efc995ab4695d24",
+      "f1": 0.0
+    },
+    {
+      "query_id": "qasper:15cdd9ea4bae8891c1652da2ed34c87bbbd0edb8",
+      "f1": 0.058823529411764705
+    },
+    {
+      "query_id": "qasper:a87a009c242d57c51fc94fe312af5e02070f898b",
+      "f1": 0.13636363636363635
+    },
+    {
+      "query_id": "qasper:73a7acf33b26f5e9475ee975ba00d14fd06f170f",
+      "f1": 0.07547169811320754
+    },
+    {
+      "query_id": "qasper:ca5a82b54cb707c9b947aa8445aac51ea218b23a",
+      "f1": 0.13333333333333333
+    },
+    {
+      "query_id": "qasper:3bf0306e9bd044f723e38170c13455877b2aeec3",
+      "f1": 0.56
+    },
+    {
+      "query_id": "qasper:cee8cfaf26e49d98e7d34fa1b414f8f31d6502ad",
+      "f1": 0.11428571428571428
+    },
+    {
+      "query_id": "qasper:9225b651e0fed28d4b6261a9f6b443b52597e401",
+      "f1": 0.0963855421686747
+    },
+    {
+      "query_id": "qasper:d650101712e36594bd77b45930a990402a455222",
+      "f1": 0.0
+    },
+    {
+      "query_id": "qasper:357eb9f0c07fa45e482d998a8268bd737beb827f",
+      "f1": 0.10084033613445378
+    },
+    {
+      "query_id": "qasper:e025061e199b121f2ac8f3d9637d9bf987d65cd5",
+      "f1": 0.0
+    },
+    {
+      "query_id": "qasper:58355e2a782bf145b61ee2a3e0e426119985c179",
+      "f1": 0.15
+    },
+    {
+      "query_id": "qasper:d087539e6a38c42f0a521ff2173ef42c0733878e",
+      "f1": 0.2689075630252101
+    },
+    {
+      "query_id": "qasper:aa6d956c2860f58fc9baea74c353c9d985b05605",
+      "f1": 0.043478260869565216
+    },
+    {
+      "query_id": "qasper:bc730e4d964b6a66656078e2da130310142ab641",
+      "f1": 0.10256410256410256
+    },
+    {
+      "query_id": "qasper:c571deefe93f0a41b60f9886db119947648e967c",
+      "f1": 0.0
+    },
+    {
+      "query_id": "qasper:c0e341c4d2253eb42c8840381b082aae274eddad",
+      "f1": 0.0
+    },
+    {
+      "query_id": "qasper:f0848e7a339da0828278f6803ed7990366c975f0",
+      "f1": 0.056338028169014086
+    },
+    {
+      "query_id": "qasper:b6f7fadaa1bb828530c2d6780289f12740229d84",
+      "f1": 0.07142857142857142
+    },
+    {
+      "query_id": "qasper:1ff0fccf0dca95a6630380c84b0422bed854269a",
+      "f1": 0.13114754098360656
+    },
+    {
+      "query_id": "qasper:9658b5ffb5c56e5a48a3fea0342ad8fc99741908",
+      "f1": 0.0
+    },
+    {
+      "query_id": "qasper:7ab9c0b4ceca1c142ff068f85015a249b14282d0",
+      "f1": 0.5142857142857142
+    },
+    {
+      "query_id": "qasper:6bbbb9933aab97ce2342200447c6322527427061",
+      "f1": 0.5416666666666666
+    },
+    {
+      "query_id": "qasper:88bf368491f9613767f696f84b4bb1f5a7d7cb48",
+      "f1": 0.0
+    },
+    {
+      "query_id": "qasper:fd0a3e9c210163a55d3ed791e95ae3875184b8f8",
+      "f1": 0.0
+    },
+    {
+      "query_id": "qasper:b3d01ac226ee979e188a4141877a6d2a5482de98",
+      "f1": 0.3333333333333333
+    },
+    {
+      "query_id": "qasper:5b7a4994bfdbf8882f391adf1cd2218dbc2255a0",
+      "f1": 0.125
+    },
+    {
+      "query_id": "qasper:612c3675b6c55b60ae6d24265ed8e20f62cb117e",
+      "f1": 0.07407407407407407
+    },
+    {
+      "query_id": "qasper:a15bc19674d48cd9919ad1cf152bf49c88f4417d",
+      "f1": 0.0
+    },
+    {
+      "query_id": "qasper:d67c01d9b689c052045f3de1b0918bab18c3f174",
+      "f1": 0.25263157894736843
+    },
+    {
+      "query_id": "qasper:37f8c034a14c7b4d0ab2e0ed1b827cc0eaa71ac6",
+      "f1": 0.02564102564102564
+    },
+    {
+      "query_id": "qasper:7bd6a6ec230e1efb27d691762cc0674237dc7967",
+      "f1": 0.0
+    },
+    {
+      "query_id": "qasper:1e185a3b8cac1da939427b55bf1ba7e768c5dae4",
+      "f1": 0.058823529411764705
+    },
+    {
+      "query_id": "qasper:fe1dcd6ef1f8618bbceee418f07cafe63a8efe08",
+      "f1": 0.07142857142857142
+    },
+    {
+      "query_id": "qasper:6d4400f45bd97b812e946b8a682b018826e841f1",
+      "f1": 0.06779661016949153
+    },
+    {
+      "query_id": "qasper:8060a773f6a136944f7b59758d08cc6f2a59693b",
+      "f1": 0.07407407407407407
+    },
+    {
+      "query_id": "qasper:22744c3bc68f120669fc69490f8e539b09e34b94",
+      "f1": 0.0
+    },
+    {
+      "query_id": "qasper:29c014baf99fb9f40b5171aab3e2c7f12a748f79",
+      "f1": 0.0
+    },
+    {
+      "query_id": "qasper:5da26954fbcd3cf6a7dba9f8b3c9a4b0391f67d4",
+      "f1": 0.20168067226890757
+    },
+    {
+      "query_id": "qasper:2eb9280d72cde9de3aabbed993009a98a5fe0990",
+      "f1": 0.0
+    },
+    {
+      "query_id": "qasper:3ddff6b707767c3dd54d7104fe88b628765cae58",
+      "f1": 0.0380952380952381
+    }
+  ],
+  "policy": "answerable annotations only; yes/no retained including false; join extractive spans; maximum token F1 across references; failures and abstentions count zero in overall metric; non-answerable/disagreement excluded; citation markers, punctuation and articles normalized"
+}

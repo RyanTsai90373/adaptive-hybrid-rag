@@ -1,0 +1,74 @@
+{
+  "dataset": "qasper",
+  "split": "dev",
+  "workload_id": "qasper-dev-qa-cs6400-qa-v1-100",
+  "selection_settings": {
+    "retrieval_depth": 10,
+    "retrieval_depth_unit": "original ranked chunks before filtering",
+    "context_char_budget": 16000,
+    "budget_unit": "Unicode characters in exact rendered context",
+    "ordering": "ascending original rank",
+    "deduplication": "exact text; first rank wins",
+    "budget_policy": "whole-chunk prefix after padding/deduplication; stop at first overflow",
+    "padding_policy": "drop only rows explicitly marked is_padding=true",
+    "citation_labels": "C1, C2, ... in supplied context order"
+  },
+  "generation_settings": {
+    "model": "qwen3:8b",
+    "temperature": 0,
+    "seed": 0,
+    "num_ctx": 16384,
+    "num_predict": 512,
+    "think": false,
+    "raw": true,
+    "truncate": false,
+    "shift": false,
+    "timeout_seconds": 180.0,
+    "prompt_version": "cited-qa-v1",
+    "prompt_sha256": "08a6689e04a14d18c67064c219d026e5bb53f4331402bff90f9b95b5b395b4ba",
+    "raw_template_sha256": "0c565c44016dc307e09e385f0cf97fe2ca0d3ed8393e90f7f95a75b247621317",
+    "response_schema": {
+      "type": "object",
+      "properties": {
+        "answer": {
+          "type": "string"
+        },
+        "citations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^C[1-9][0-9]*$"
+          }
+        },
+        "insufficient_evidence": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "answer",
+        "citations",
+        "insufficient_evidence"
+      ],
+      "additionalProperties": false
+    },
+    "request_attempts": 1
+  },
+  "input_sha256": {
+    "corpus.jsonl": "56defa21bc41d929a10033cce2a42df60dc2842bcd67ddf018fd327808a126e6",
+    "queries.jsonl": "8af2d4bac31a8ea50d0208971b67c684263ff2cb14a747cc45718dd8c994ef5d",
+    "workload": "ed4e7f960c81c9265774d236eb39355a3a5953eb72918b3a65362c95f455c013"
+  },
+  "run_sha256_by_system": {
+    "bm25": "7e4a36eedd54bece1c1ca03a8d937e3a880cabde22575f88e576d3d6677ce557",
+    "dense": "135a150c2e0490bb364ad2d36adf8df3dae591be9b1eb73b42693c0d6b73e056",
+    "rrf": "6b830eb1a1ae7c0e206cbb747db12553b74baacba5df47f6e30b6e06c72f54e6",
+    "always": "303992eaad83edbf9349b9ece7aa32881be68ce56c8cc42ba926f8ba2f12d339",
+    "adaptive": "4b0d7287480e92c8af17ea9505be2bd688f944aa3e4a6dd40e98423d8fa578ba"
+  },
+  "model_digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+  "limitations": [
+    "30-question sample; only answerable fully mapped questions",
+    "configuration fixed after retrieval rankings were produced; not a prospective team-wide freeze",
+    "no held-out QA results consulted"
+  ]
+}

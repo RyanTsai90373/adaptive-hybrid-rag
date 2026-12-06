@@ -255,6 +255,18 @@ runs, live adaptive timing, verification and evaluation:
 bash scripts/run_member3_rerank.sh
 ```
 
+## End-to-end cited QA (final run)
+
+`scripts/run_member3_qa.sh` runs the final QA experiment with the commands
+below: a fixed 100-question QASPER dev workload, top-10 chunks (16,000
+characters) from each of the five systems, frozen `qwen3:8b` settings
+(`num_ctx` 16384), cited generation, token-F1 scoring and a summary with
+provenance checks and examples (`scripts/summarize_member3_qa.py`). Results,
+compressed answer files and the frozen configuration are in
+`results/member3-qa-v1/`; see `qa-examples.md` for answers with their cited
+chunks and papers. SciFact has no reference answers and is evaluated for
+retrieval only.
+
 ## Prepare generation inputs
 
 `scripts/prepare_generation_inputs.py` converts any system's chunk-ranked JSONL

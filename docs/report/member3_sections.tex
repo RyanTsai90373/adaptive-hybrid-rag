@@ -229,3 +229,75 @@ right next signal predicts whether evidence is in the pool at all. Fixing the
 selection rule and freezing thresholds before held-out scoring, and checking
 that rerank-all and skip-all reproduce the baselines exactly, made these
 conclusions trustworthy even where the effects are small.
+
+%=====================================================================
+\subsection{End-to-End QA Accuracy and Provenance}\label{sec:qa}
+%=====================================================================
+% Source: results/member3-qa-v1/{qa-summary.json, qa-examples.md, answers/}.
+% Generation code by Member 1 (generate_answers.py); run and summarized by Member 3.
+\paragraph{Setup.} End-to-end QA is evaluated on QASPER only: BEIR-SciFact
+provides document-level relevance judgments but no reference answers, so SciFact
+is evaluated for retrieval quality only, as planned in our proposal. We draw a
+fixed workload of 100 QASPER dev questions by hashing question IDs (seed
+\texttt{cs6400-qa-v1}) among the 646 answerable, fully mapped questions, without
+reading any retrieval output. For every system, the top-10 ranked chunks (at most
+16{,}000 characters) are given to \texttt{qwen3:8b} through Ollama with one fixed
+prompt, temperature 0, seed 0, non-thinking mode and a JSON schema. The model must
+cite passages as \texttt{[C1]}, \texttt{[C2]}, \ldots; each label resolves to a
+chunk ID, paragraph ID and source paper, and answers whose labels do not resolve
+to the supplied context are rejected (one attempt, no repair). Settings and the
+model digest were frozen before generation. Answers are scored with token F1
+against QASPER's answerable references (maximum over annotators; yes/no kept);
+rejected answers count as 0.
+
+\begin{table}[t]
+\centering\small
+\caption{End-to-end QA on 100 QASPER dev questions. \emph{Gold in ctx}: a gold
+evidence paragraph is among the supplied passages; \emph{Cites gold}: an answer
+cites one; \emph{Rej.}: answers rejected for invalid citations or format.}
+\label{tab:qa}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+System & F1 & Gold in ctx & Cites gold & Rej. \\
+\midrule
+BM25            & .118 & .21 & .16 & 5 \\
+Dense           & .117 & .24 & .16 & 10 \\
+RRF             & .130 & .30 & .22 & 8 \\
+Always-rerank   & .141 & .34 & .24 & 8 \\
+Adaptive        & .140 & .32 & .24 & 6 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Results.} QA accuracy follows retrieval quality
+(Table~\ref{tab:qa}): fusion and reranking raise the share of questions whose
+gold evidence reaches the generator from 21--24\% to 30--34\%, and answer F1
+rises from 0.12 to 0.14. With 100 questions these QA differences are not
+statistically significant (e.g.\ always-rerank $-$ RRF $+0.011$, 95\% CI
+$[-0.007, 0.030]$; adaptive $-$ always $-0.002$, CI $[-0.006, 0.004]$), so we
+read Table~\ref{tab:qa} as consistent with, not independent proof of, the
+retrieval results. Conditioning on retrieval makes the dependence explicit: for
+every system, F1 is 0.25--0.27 when a gold paragraph is in the context and
+0.07--0.08 when it is not. The generator almost never abstained, even without gold
+evidence (4 of 500 answers attempted to, and all four were rejected for not
+using the required abstention text); it answered from the closest passage
+instead, often from another paper, because our protocol searches the whole split
+rather than the question's paper. Across systems, 90--95\% of answers were
+accepted, each citing at least one passage that resolves to a supplied chunk and
+paper. Of the 37 rejected answers, 29 listed citations without placing them in
+the answer text, 4 used labels that were not supplied, and 4 were the malformed
+abstentions above.
+
+\paragraph{Example.} For ``What are the two neural embedding models?'', RRF's
+top passages come from an image-captioning paper and the answer names the wrong
+models (F1 0.24). Adaptive reranking moves the paper's own introduction to
+\texttt{[C1]}, \texttt{qasper:1702.03342:s0:p8} (a gold evidence paragraph), and
+the cited answer is correct: ``the Concept Raw Context model (CRC) and the
+Concept-Concept Context model (3C) [C1]'' (F1 0.64). Further examples, including
+an incorrect cited answer, are in \texttt{results/member3-qa-v1/qa-examples.md}.
+
+\paragraph{Cost.} Each answer uses about 2.2--2.3k prompt tokens and 75--90
+output tokens and takes 7.2--8.1~s on the M5 (p95 10.1--10.9~s). Generation thus
+dominates a full RAG query: on QASPER the cross-encoder stage (95~ms) is about
+1\% of end-to-end latency, so adaptive reranking's savings matter for retrieval-only
+serving or a faster generator, not for this local 8B model.

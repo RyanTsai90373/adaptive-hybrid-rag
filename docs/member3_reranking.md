@@ -156,6 +156,7 @@ OpenMP runtimes); both dense scripts now import sentence-transformers first.
 | Correctness checks | `scripts/verify_rerank_runs.py`, `tests/test_member3_rerank.py` | `heldout-summary.json` → `verification` |
 | Five-system held-out table | `scripts/summarize_member3_heldout.py` | `heldout-summary.json`, `heldout-per-query.jsonl.gz` |
 | Significance of differences | `scripts/bootstrap_rerank.py` | `heldout-bootstrap.json` |
+| End-to-end cited QA (5 systems, 100 QASPER dev questions) | `scripts/run_member3_qa.sh` (uses Member 1's `prepare_generation_inputs.py` / `generate_answers.py` and the shared `evaluate_qa.py`), `scripts/summarize_member3_qa.py` | `results/member3-qa-v1/qa-summary.json`, `qa-examples.md`, `answers/` |
 | Same-machine latency, all systems | `scripts/benchmark_end_to_end.py` | `end-to-end-scifact-test.json`, `end-to-end-qasper-dev.json` |
 
 ## Attribution
@@ -169,7 +170,7 @@ OpenMP runtimes); both dense scripts now import sentence-transformers first.
 - New files by Member 3: `rerank_analysis.py`, `analyze_rerank_dev.py`,
   `verify_rerank_runs.py`, `summarize_member3_heldout.py`,
   `plot_rerank_tradeoff.py`, `bootstrap_rerank.py`, `benchmark_end_to_end.py`,
-  `run_member3_rerank.sh`,
+  `run_member3_rerank.sh`, `run_member3_qa.sh`, `summarize_member3_qa.py`,
   `tests/test_dense_retrieve.py`, `tests/test_member3_rerank.py`.
 - Reused libraries/models: sentence-transformers (`CrossEncoder`,
   `SentenceTransformer`), FAISS, `BAAI/bge-m3`,

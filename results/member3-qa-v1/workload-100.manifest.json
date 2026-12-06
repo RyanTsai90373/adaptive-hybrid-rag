@@ -1,0 +1,19 @@
+{
+  "selection": "sort SHA-256(seed:query_id), take first count",
+  "seed": "cs6400-qa-v1",
+  "eligible_rule": "all_evidence_mapped and at least one answerable reference",
+  "eligible_count": 646,
+  "selected_count": 100,
+  "dataset": "qasper",
+  "split": "dev",
+  "gold_sha256": "ee3d1e966e44b2b5c3e7167fb14c6a305fed5dbe0384e16a3b30b493faa862e6",
+  "queries_sha256": "8af2d4bac31a8ea50d0208971b67c684263ff2cb14a747cc45718dd8c994ef5d",
+  "output_sha256": {
+    "workload-100.json": "ed4e7f960c81c9265774d236eb39355a3a5953eb72918b3a65362c95f455c013"
+  },
+  "limitations": [
+    "small exploratory QA sample; uncertainty may be large",
+    "non-answerable and incompletely mapped questions excluded",
+    "selection reads annotation eligibility but no retrieval results"
+  ]
+}
